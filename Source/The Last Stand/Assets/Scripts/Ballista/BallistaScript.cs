@@ -81,6 +81,8 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
     private bool isAlive, canShoot, isReloading, isCharging;
     private bool isFacingRight = true;
+    private Rigidbody2D boltBody;
+    private bool fullyCharged;
 
     private SpriteRenderer mySpriteRenderer;
     private Animator myAnimator;
@@ -107,6 +109,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
         currentLife = life;
         currentAmmo = ammo;
         boltPoolID = poolManager.PreCache(boltPrefab, 2);
+        boltBody = boltPrefab.GetComponent<Rigidbody2D>();
 
         canShoot = true;
         
@@ -124,7 +127,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
                     myAnimator.SetBool("Is Charging", true);
                     isCharging = true;
                 }
-                if (Input.GetButtonUp("Shoot"))
+                else if (isCharging)
                 {
                     myAnimator.SetBool("Is Charging", false);
                     isCharging = false;
@@ -148,6 +151,15 @@ public class BallistaScript : MonoBehaviour, IDamageable
             }
             #endregion
         }
+        else
+        {
+            uIManager.Feedback.HideAim();
+            if (!waveManager.waveActive && isCharging)
+            {
+                isCharging = false;
+                myAnimator.SetBool("Is Charging", false);
+            }
+        }
     }
 
     private void Flip()
@@ -161,25 +173,41 @@ public class BallistaScript : MonoBehaviour, IDamageable
     }
 
     #region Attack
+    private float ForceAt(float draw) => Mathf.Max(minShootForce, maxShootForce * draw);
+
+    public void PreviewShot(float draw)
+    {
+        if (!levelManager.isPaused && waveManager.waveActive)
+            uIManager.Feedback.Aim(shootPoint, boltBody, ForceAt(draw), draw);
+    }
+
     public void SetShootStats(float chargePercent)
     {
-        currentDamage = maxDamage * chargePercent > minDamage ? maxDamage * chargePercent : minDamage;
-        currentShootForce = maxShootForce * chargePercent > minShootForce ? maxShootForce * chargePercent : minShootForce;
+        uIManager.Feedback.HideAim();
+        fullyCharged = chargePercent >= 1f;
+        currentDamage = Mathf.Max(minDamage, maxDamage * chargePercent);
+        currentShootForce = ForceAt(chargePercent);
     }
 
     public void Shoot()
     {
+        if (!waveManager.waveActive || !isAlive)
+        {
+            myAnimator.SetTrigger("Ready");
+            return;
+        }
         canShoot = false;
 
         GameObject bolt = poolManager.GetCachedPrefab(boltPoolID);
 
-        bolt.GetComponent<ProjectileScript>().ResetStats(currentDamage);
+        bolt.GetComponent<BallistaBoltScript>().Prepare(currentDamage, uIManager.Feedback, fullyCharged);
+        if (fullyCharged) uIManager.ChargedShotFired();
         bolt.transform.position = shootPoint.position;
         bolt.transform.rotation = shootPoint.rotation;
         bolt.SetActive(true);
         bolt.GetComponent<Rigidbody2D>().AddForce(shootPoint.right * currentShootForce);
 
-        AudioManagerScript.instance.PlaySound(attackSound, name);
+        AudioManagerScript.instance.PlaySound(attackSound, name, fullyCharged ? .88f : 1f);
 
         --currentAmmo;
 

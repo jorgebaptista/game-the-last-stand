@@ -66,6 +66,12 @@ public class UIManagerScript : MonoBehaviour
     private TrapManagerScript trapManager;
     private BallistaScript ballistaScript;
     private TrapButtonScript[] trapButtonScripts;
+    private Text hint, skipLabel;
+    private RectTransform skipButton;
+    private Vector2 timedPosition;
+    private int shownSeconds = -1;
+    private bool teachShot, firstShop;
+    public VolleyFeedback Feedback { get; private set; }
     #endregion
 
     private void Awake()
@@ -73,7 +79,24 @@ public class UIManagerScript : MonoBehaviour
         levelManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<LevelManagerScript>();
         trapManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<TrapManagerScript>();
         ballistaScript = GameObject.FindGameObjectWithTag("Player").GetComponent<BallistaScript>();
-        trapButtonScripts = FindObjectsOfType<TrapButtonScript>();
+        trapButtonScripts = buildModeCanvas.GetComponentsInChildren<TrapButtonScript>(true);
+        skipButton = timerText.transform.parent.GetComponentInChildren<Button>(true).GetComponent<RectTransform>();
+        timedPosition = skipButton.anchoredPosition;
+        skipLabel = skipButton.GetComponentInChildren<Text>(true);
+        Transform hud = waveText.transform.parent.parent;
+        Feedback = VolleyFeedback.Create(hud);
+        hint = new GameObject("Volley hint", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
+        hint.rectTransform.SetParent(hud, false);
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.5f, 1f);
+        hint.rectTransform.sizeDelta = new Vector2(1080, 78);
+        hint.font = waveText.font;
+        hint.fontSize = 42;
+        hint.alignment = TextAnchor.MiddleCenter;
+        hint.raycastTarget = false;
+        hint.color = new Color32(255, 249, 218, 255);
+        var outline = hint.GetComponent<Outline>();
+        outline.effectColor = new Color32(35, 21, 12, 245);
+        outline.effectDistance = new Vector2(2.5f, -2.5f);
     }
 
     private void Update()
@@ -83,6 +106,7 @@ public class UIManagerScript : MonoBehaviour
             if (trapBackButton.activeInHierarchy) CollapseTrapMenu();
             else TogglePauseScreen();
         }
+        hint.enabled = !levelManager.isPaused && !trapBackButton.activeInHierarchy;
     }
 
     #region (HUD) - Heads Up Display
@@ -97,8 +121,8 @@ public class UIManagerScript : MonoBehaviour
         while(lifePointsPercentage != lifeBarImage.fillAmount)
         {
             lifeBarImage.fillAmount = Mathf.MoveTowards(lifeBarImage.fillAmount, lifePointsPercentage, Time.deltaTime * lifeBarSpeed);
+            yield return null;
         }
-        yield return null;
     }
 
     public void UpdateAmmoImages(int currentAmmo)
@@ -106,11 +130,16 @@ public class UIManagerScript : MonoBehaviour
         for (int i = 0; i < ammoImages.Length; i++) ammoImages[i].gameObject.SetActive(i < currentAmmo);
     }
 
-    public void UpdateMoneyText(int money, int moneyGained, bool positive)
+    public void UpdateMoneyText(int money, int moneyGained)
     {
         moneyText.text = money.ToString();
+        if (firstShop) ShowShopHint();
+        if (moneyGained == 0) return;
+        if (moneyAnimation.gameObject.activeInHierarchy && (moneyGained > 0) == (moneyGathered > 0))
+            moneyGathered += moneyGained;
+        else moneyGathered = moneyGained;
 
-        if (positive)
+        if (moneyGained > 0)
         {
             moneyAnimation.symbol.text = "+";
             moneyAnimation.symbol.color = Color.green;
@@ -121,10 +150,7 @@ public class UIManagerScript : MonoBehaviour
             moneyAnimation.symbol.color = Color.red;
         }
 
-        if (moneyAnimation.gameObject.activeInHierarchy) moneyGathered += moneyGained;
-        else moneyGathered = moneyGained;
-
-        moneyAnimation.text.text = moneyGathered.ToString();
+        moneyAnimation.text.text = Mathf.Abs(moneyGathered).ToString();
         moneyAnimation.gameObject.SetActive(true);
     }
 
@@ -135,15 +161,46 @@ public class UIManagerScript : MonoBehaviour
     #endregion
 
     #region Build Mode UI
-    public void ToggleBuildModeUI(bool toggle)
+    public void ToggleBuildModeUI(bool toggle, bool untimed)
     {
+        firstShop = untimed;
+        hint.text = "";
+        hint.rectTransform.anchoredPosition = new Vector2(0, untimed ? -305 : -194);
+        skipLabel.text = untimed ? "Start" : "Skip";
+        skipButton.anchoredPosition = untimed ? new Vector2(0, timedPosition.y) : timedPosition;
+        timerText.enabled = !untimed;
+        shownSeconds = -1;
         buildModeCanvas.SetActive(toggle);
         ballistaScript.ShowRepairCanvas(toggle);
+        if (firstShop) ShowShopHint();
+        if (!toggle && teachShot) TeachShot();
     }
 
-    public void UpdateBuildModeTimer(int time)
+    private void ShowShopHint()
     {
-        timerText.text = time.ToString();
+        hint.text = levelManager.currentMoney >= trapManager.GetPrice(TrapType.Spikes)
+            ? "Choose spikes or tar, or save your gold" : "Press Start when ready";
+    }
+
+    public void UpdateBuildModeTimer(int time, bool opening)
+    {
+        if (time == shownSeconds) return;
+        shownSeconds = time;
+        if (opening) hint.text = "Get ready   " + Mathf.Max(1, time);
+        else timerText.text = time.ToString();
+    }
+
+    public void TeachShot()
+    {
+        teachShot = true;
+        hint.text = "Hold left mouse to charge. Release to fire.";
+    }
+
+    public void ChargedShotFired()
+    {
+        if (!teachShot) return;
+        teachShot = false;
+        hint.text = "";
     }
 
     public void CollapseTrapMenu(bool enabled = true)
@@ -155,7 +212,7 @@ public class UIManagerScript : MonoBehaviour
         {
             foreach (GameObject tooltip in trapTooltips) tooltip.SetActive(false);
             trapManager.HideTrapSpots();
-            ballistaScript.ShowRepairCanvas();
+            ballistaScript.ShowRepairCanvas(levelManager.buildMode);
         }
     }
 

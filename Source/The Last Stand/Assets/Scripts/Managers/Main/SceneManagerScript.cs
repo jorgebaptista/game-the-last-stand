@@ -48,13 +48,15 @@ public class SceneManagerScript : MonoBehaviour
         AudioManagerScript.instance.StopAllSounds();
         currentAsyncScene.allowSceneActivation = false;
 
-        while (currentAsyncScene.isDone)
+        loadBar.fillAmount = 0;
+        while (!currentAsyncScene.isDone && currentAsyncScene.progress < .9f)
         {
             float progress = currentAsyncScene.progress / .9f;
             loadBar.fillAmount = progress;
             yield return null;
         }
 
+        loadBar.fillAmount = 1;
         if (!isImmediate) loadScreen.SetActive(false);
         else
         {

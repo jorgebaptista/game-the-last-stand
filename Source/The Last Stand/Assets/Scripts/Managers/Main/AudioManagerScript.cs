@@ -39,10 +39,12 @@ public class Sound
         audioSource = _audioSource;
     }
 
-    public void Play()
+    public void Play(float pitchScale)
     {
+        // The original wave announcement slots have no recorded clips.
+        if (type == AudioType.Announcement && !soundFile) return;
         float _volume = randomizeVol ? Random.Range(minVolume, volume) : volume;
-        audioSource.pitch = randomizePitch ? Random.Range(minPitch, pitch) : pitch;
+        audioSource.pitch = (randomizePitch ? Random.Range(minPitch, pitch) : pitch) * pitchScale;
 
         audioSource.PlayOneShot(soundFile, _volume);
     }
@@ -83,10 +85,10 @@ public class AudioManagerScript : MonoBehaviour
                         sound.SetAudioSource(musicAudioSource);
                         break;
                     case AudioType.Sfx:
-                        sound.SetAudioSource(announcementAudioSource);
+                        sound.SetAudioSource(sFXAudioSource);
                         break;
                     case AudioType.Announcement:
-                        sound.SetAudioSource(sFXAudioSource);
+                        sound.SetAudioSource(announcementAudioSource);
                         break;
                     case AudioType.Ballista:
                         sound.SetAudioSource(ballistaAudioSource);
@@ -102,13 +104,13 @@ public class AudioManagerScript : MonoBehaviour
         }
     }
 
-    public void PlaySound(string soundName, string requestAuthor)
+    public void PlaySound(string soundName, string requestAuthor, float pitchScale = 1f)
     {
         foreach (Sound sound in sounds)
         {
             if (sound.name == soundName)
             {
-                sound.Play();
+                sound.Play(pitchScale);
                 return;
             }
         }
