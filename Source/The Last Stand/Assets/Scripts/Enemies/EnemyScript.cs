@@ -118,9 +118,9 @@ public abstract class EnemyScript : MonoBehaviour
             {
                 if (Time.time > baseTimer + currentAttackCooldown) Attack();
             }
-            else myRigidBody2D.velocity = new Vector2(transform.right.x * currentMoveSpeed, myRigidBody2D.velocity.y);
+            else myRigidBody2D.linearVelocity = new Vector2(transform.right.x * currentMoveSpeed, myRigidBody2D.linearVelocity.y);
 
-            myAnimator.SetFloat("Speed", Mathf.Abs(myRigidBody2D.velocity.x));
+            myAnimator.SetFloat("Speed", Mathf.Abs(myRigidBody2D.linearVelocity.x));
         }
     }
 
@@ -129,7 +129,7 @@ public abstract class EnemyScript : MonoBehaviour
         isAttacking = true;
         myAnimator.SetTrigger("Attack");
 
-        myRigidBody2D.velocity = Vector2.zero;
+        myRigidBody2D.linearVelocity = Vector2.zero;
     }
 
     #region Life
@@ -171,7 +171,7 @@ public abstract class EnemyScript : MonoBehaviour
         if (isAlive)
         {
             isAlive = false;
-            myRigidBody2D.velocity = Vector2.zero;
+            myRigidBody2D.linearVelocity = Vector2.zero;
 
             AudioManagerScript.instance.PlaySound(deathSound, name);
 
@@ -193,7 +193,7 @@ public abstract class EnemyScript : MonoBehaviour
 
     private IEnumerator FadeOut()
     {
-        myRigidBody2D.velocity = new Vector2(0, -burySpeed * Time.deltaTime);
+        myRigidBody2D.linearVelocity = new Vector2(0, -burySpeed * Time.deltaTime);
 
         while (mySpriteRenderer.color.a != 0)
         {
