@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 // In a Unity Pipeline test copy, enter Play Mode from Splash. Run each entry in order with
 // unity command script run --file Tests/FirstVolley.cs --entry FirstVolley.<entry>
-// Draw, Release, Run, LaterLevels. Draw freezes the frame until Release. Exit Play Mode after testing.
+// Draw, Release, Run, LaterLevels, Finale. Draw freezes the frame until Release. Exit after testing.
 public static class FirstVolley
 {
     private static void Check(bool success, string reason)
@@ -137,6 +137,59 @@ public static class FirstVolley
             Check(Object.FindFirstObjectByType<WaveManagerScript>().waveActive, "Skip failed in " + levelName);
         }
         return "PASS: level 2 and 3 build phases and first waves";
+    }
+
+    // Run after LaterLevels. Exercise real spawns, pooling, shop transitions and victory.
+    // Damage is scripted, so this checks progression without measuring player difficulty.
+    public static async Task<string> Finale()
+    {
+        var old = Object.FindFirstObjectByType<LevelManagerScript>();
+        SceneManagerScript.instance.LoadScene("Level3");
+        await Until(() => old == null && SceneManager.GetActiveScene().name == "Level3", "Reload failed");
+        await Advance(.25f);
+        var level = Object.FindFirstObjectByType<LevelManagerScript>();
+        var waves = Object.FindFirstObjectByType<WaveManagerScript>();
+        var counts = new[] { 25, 25, 53, 70, 75 };
+        var settings = waves.GetComponentsInChildren<WaveScript>();
+        Check(settings.Length == counts.Length, "Wrong wave count");
+        var key = "FinaleTest-" + Guid.NewGuid();
+        const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance;
+        var health = typeof(EnemyScript).GetField("currentLife", fields);
+        typeof(LevelManagerScript).GetField("levelName", fields).SetValue(level, key);
+        float speed = Time.timeScale;
+        try
+        {
+            Time.timeScale = 12;
+            for (int i = 0; i < counts.Length; i++)
+            {
+                Check(settings[i].enemyList.Sum(e => e.amount) == counts[i], "Unexpected wave " + (i + 1));
+                Check(level.buildMode, "Missing shop");
+                GameObject.Find("Skip Button").GetComponent<Button>().onClick.Invoke();
+                await Until(() => waves.waveActive, "Wave failed to start");
+                int kills = 0;
+                await Until(() =>
+                {
+                    foreach (var e in Object.FindObjectsByType<EnemyScript>(FindObjectsSortMode.None))
+                    {
+                        // Draugr pay out after landing, sometimes several frames after a hit.
+                        if ((float)health.GetValue(e) <= 0) continue;
+                        e.TakeDamage(10000);
+                        kills++;
+                    }
+                    return level.buildMode || level.isPaused;
+                }, "Wave stalled");
+                Check(kills == counts[i], $"Expected {counts[i]} kills, got {kills}");
+            }
+            Check(level.isPaused && PlayerPrefs.GetString(key) == "done", "Victory did not trigger");
+            return "PASS: 248 kills across five waves and final victory";
+        }
+        finally
+        {
+            Time.timeScale = speed;
+            PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
+        }
     }
 
     public static async Task<string> Run()

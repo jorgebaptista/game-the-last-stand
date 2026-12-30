@@ -5412,7 +5412,7 @@ Prefab:
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[2].amount
-      value: 40
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5436,7 +5436,7 @@ Prefab:
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[0].amount
-      value: 60
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5456,7 +5456,7 @@ Prefab:
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[2].speedMultiplier
-      value: 3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5506,7 +5506,7 @@ Prefab:
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: spawnTimer
-      value: 0.5
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: 114939013448635518, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5545,7 +5545,7 @@ Prefab:
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[1].amount
-      value: 50
+      value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5560,7 +5560,7 @@ Prefab:
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[0].amount
-      value: 80
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
@@ -5605,7 +5605,7 @@ Prefab:
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
       propertyPath: enemyList.Array.data[2].lifeMultiplier
-      value: 60
+      value: 32
       objectReference: {fileID: 0}
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
