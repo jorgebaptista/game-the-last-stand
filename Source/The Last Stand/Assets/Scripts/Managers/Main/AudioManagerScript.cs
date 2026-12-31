@@ -57,6 +57,10 @@ public class Sound
 
 public class AudioManagerScript : MonoBehaviour
 {
+    private const string MutedKey = "Audio.muted";
+    private const string MusicVolumeKey = "Audio.musicVolume";
+    private const string EffectsVolumeKey = "Audio.effectsVolume";
+
     [Header("Audio Source References")]
     [Space]
     [SerializeField]
@@ -71,9 +75,14 @@ public class AudioManagerScript : MonoBehaviour
 
     public static AudioManagerScript instance;
 
+    private bool preferencesChanged;
+
     private void Awake()
     {
         instance = this;
+        musicAudioSource.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, musicAudioSource.volume));
+        if (PlayerPrefs.HasKey(EffectsVolumeKey)) ApplySfxVolume(PlayerPrefs.GetFloat(EffectsVolumeKey));
+        ApplyMute(PlayerPrefs.GetInt(MutedKey, 0) != 0);
 
         if (instance == this)
         {
@@ -102,6 +111,23 @@ public class AudioManagerScript : MonoBehaviour
                 }
             }
         }
+    }
+
+    public void SavePreferences()
+    {
+        if (!preferencesChanged) return;
+        PlayerPrefs.Save();
+        preferencesChanged = false;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SavePreferences();
+    }
+
+    private void OnApplicationQuit()
+    {
+        SavePreferences();
     }
 
     public void PlaySound(string soundName, string requestAuthor, float pitchScale = 1f)
@@ -144,40 +170,56 @@ public class AudioManagerScript : MonoBehaviour
         return musicAudioSource.isPlaying;
     }
 
-    public void DisableSound(bool enabled)
+    public void DisableSound(bool muted)
     {
-        musicAudioSource.mute = enabled;
-        announcementAudioSource.mute = enabled;
-        sFXAudioSource.mute = enabled;
-        ballistaAudioSource.mute = enabled;
-        trapsAudioSource.mute = enabled;
+        ApplyMute(muted);
+        PlayerPrefs.SetInt(MutedKey, muted ? 1 : 0);
+        preferencesChanged = true;
+    }
+
+    private void ApplyMute(bool muted)
+    {
+        musicAudioSource.mute = muted;
+        announcementAudioSource.mute = muted;
+        sFXAudioSource.mute = muted;
+        ballistaAudioSource.mute = muted;
+        trapsAudioSource.mute = muted;
     }
 
     public void UpdateSfxVolume(float newVolume)
     {
-        announcementAudioSource.volume = newVolume;
-        sFXAudioSource.volume = newVolume;
-        ballistaAudioSource.volume = newVolume;
-        trapsAudioSource.volume = newVolume;
+        ApplySfxVolume(newVolume);
+        PlayerPrefs.SetFloat(EffectsVolumeKey, sFXAudioSource.volume);
+        preferencesChanged = true;
+    }
+
+    private void ApplySfxVolume(float newVolume)
+    {
+        float effectsVolume = Mathf.Clamp01(newVolume);
+        announcementAudioSource.volume = effectsVolume;
+        sFXAudioSource.volume = effectsVolume;
+        ballistaAudioSource.volume = effectsVolume;
+        trapsAudioSource.volume = effectsVolume;
     }
 
     public void UpdateMusicVolume(float newVolume)
     {
-        musicAudioSource.volume = newVolume;
+        musicAudioSource.volume = Mathf.Clamp01(newVolume);
+        PlayerPrefs.SetFloat(MusicVolumeKey, musicAudioSource.volume);
+        preferencesChanged = true;
     }
 
-    //public bool GetAudioState()
-    //{
-    //    if (musicAudioSource.mute == true) return false;
-    //    else return true;
-    //}
+    public bool GetAudioState()
+    {
+        return !musicAudioSource.mute;
+    }
 
     public float GetMusicVolume()
     {
         return musicAudioSource.volume;
     }
 
-    public float GetSFxVoluma()
+    public float GetSfxVolume()
     {
         return sFXAudioSource.volume;
     }

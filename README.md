@@ -25,6 +25,8 @@ The first time you enter Midgard, **How to Play** waits for you to choose **Play
 | Pause | Press **Esc** |
 | Skip credits | Press **Esc** or click **Skip** |
 
+Open **Options** from the main menu or the pause screen to mute the game or adjust music and effects separately. The game remembers all three settings between sessions.
+
 **Try this first.** Place spikes on one side of the tower. When you can afford tar, select it and look for the turquoise plus above your spikes. The preview shows the upgrade cost and effect. Combine the two to slow enemies as they take damage, then line up a shot while they bunch together. A fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
 **Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. Look for the crimson Jottun King with gold horns in the last wave of Asgard.
@@ -59,7 +61,13 @@ The new edition previews each wave, refills your bolts between fights and pauses
 3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
 4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, heavy bolts, spawn warnings, boss health and reach, wave transitions, animated stars, saved ratings, credits and focus loss. They use Unity Pipeline in a separate test copy.
+To package a clean build of the current commit with its controls, source link, credits and licence, run this from the repository root in PowerShell 7. Use a new ZIP filename and keep the output outside the build folder.
+
+```powershell
+./Tools/Package-WindowsRelease.ps1 -BuildFolder "C:\Builds\The Last Stand" -OutputZip "C:\Releases\The Last Stand.zip"
+```
+
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover audio settings across restarts, aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, heavy bolts, spawn warnings, boss health and reach, wave transitions, animated stars, saved ratings, credits and focus loss. They use Unity Pipeline in a separate test copy.
 
 ## Team and licences
 

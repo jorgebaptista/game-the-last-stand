@@ -1,15 +1,15 @@
 # Credits
 
-Here is the list of all the used assets not produced by us, alongside their authors name and individuals/groups who helped us and supported us in the production of our game.
+Thank you to the artists, musicians and testers who helped us make The Last Stand.
 
-### Music: 
+### Music
 
 - Menu theme — "[I didn’t do it](https://opengameart.org/content/music-mix-more-music-inside)" by [Alexandr Zhelanov](https://opengameart.org/users/alexandr-zhelanov).
 - Build Mode theme — "[Contemplation](https://opengameart.org/content/contemplation-0)" by [Joth](https://opengameart.org/users/joth).
 - Level battle theme — "[Battle Theme](https://opengameart.org/content/battle-theme)" by [remaxim](https://opengameart.org/users/remaxim).
 - Last wave theme — "[Last Minute](https://opengameart.org/content/last-minute)" by [HorrorPen](https://opengameart.org/users/horrorpen).
 
-### Sound Effects (SFx):
+### Sound effects
 
 ##### Ballista
 - Ballista Attack — "[Bow Fire Arrow](http://soundbible.com/1780-Bow-Fire-Arrow.html)" by Stephan Schutze.
@@ -30,7 +30,7 @@ Here is the list of all the used assets not produced by us, alongside their auth
 ##### Misc
 - Mouse click — "[Click](https://opengameart.org/content/click)" by [Michel Baradari](https://opengameart.org/users/qubodup).
 
-### Fonts:
+### Fonts
 - Titles — "[Viga](https://fonts.google.com/specimen/Viga)" by Fontstage.
 - Text & Input — "[Kreon](https://fonts.google.com/specimen/Kreon)" by Julia Petretta.
 
@@ -38,7 +38,7 @@ Here is the list of all the used assets not produced by us, alongside their auth
 
 ## Special thanks to
 
-- [Giorgi Beriashvili](https://github.com/0rganic) for helping us test and balance the waves of each avaiable level.
+- [Giorgi Beriashvili](https://github.com/0rganic) for helping us test and balance the waves in each level.
 
 - [Rui Silva](https://github.com/9ryex5) for helping out with a bug in the ballista reload. 
 
