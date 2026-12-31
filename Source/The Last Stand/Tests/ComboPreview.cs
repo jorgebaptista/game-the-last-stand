@@ -17,8 +17,8 @@ public static class ComboPreview
     {
         var label = GameObject.Find("Combo preview")?.GetComponent<Text>();
         string visible = label && label.isActiveAndEnabled ? label.text : "";
-        string expected = price.HasValue ? $"Spikes + Tar   {price} gold   Slow and damage" : "";
-        Check(visible == expected && visible.Length <= 48, $"Expected '{expected}', got '{visible}'");
+        string expected = price.HasValue ? $"Spikes + Tar   {price} gold   15 damage and 60% slower movement" : "";
+        Check(visible == expected && label.preferredWidth <= label.rectTransform.rect.width, $"Expected '{expected}', got '{visible}'");
     }
 
     public static async Task<string> Run()

@@ -191,6 +191,7 @@ public class WaveManagerScript : MonoBehaviour
     public void StartWave()
     {
         StopAllCoroutines();
+        uIManager.Waves.Incoming(currentWave + 1);
         StartCoroutine(RunWave());
 
         AudioManagerScript.instance.PlaySound(waveStartSound, name);
@@ -267,6 +268,7 @@ public class WaveManagerScript : MonoBehaviour
         yield return new WaitUntil(() => enemiesAlive == 0);
 
         waveActive = false;
+        uIManager.Waves.Cleared(currentWave + 1);
 
         if (currentWave < waves.Length - 1) yield return new WaitForSeconds(endWaveTimer);
         else yield return new WaitForSeconds(endWaveTimer + 2f);

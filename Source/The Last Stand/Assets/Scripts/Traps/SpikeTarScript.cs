@@ -20,6 +20,12 @@ public class SpikeTarScript : TrapScript
     [SerializeField]
     private float slowPercentage = 0.5f;
 
+    /// <summary>Damage dealt to each enemy per trigger.</summary>
+    public float Damage => damage;
+
+    /// <summary>Fraction of normal movement speed retained on tar.</summary>
+    public float SpeedMultiplier => slowPercentage;
+
     private void Attack()
     {
         enemyColliders = Physics2D.OverlapAreaAll(checkAreaA.position, checkAreaB.position, enemyLayerMask);

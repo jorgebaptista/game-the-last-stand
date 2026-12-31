@@ -4,8 +4,6 @@ using UnityEngine.UI;
 /// Displays the final giant's arrival and health in the combat HUD.
 public sealed class BossBanner : MonoBehaviour
 {
-    private static readonly Color Ink = new Color32(39, 20, 13, 255);
-    private static readonly Color Gold = new Color32(255, 202, 82, 255);
     private RectTransform panel, fill;
     private Text arrival;
     private float maximum, start, offset;
@@ -21,51 +19,21 @@ public sealed class BossBanner : MonoBehaviour
         banner.panel = panel;
         banner.Hide();
 
-        RectTransform Block(string name, float width, float height, float y, Color color, float x = 0)
-        {
-            var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            image.rectTransform.SetParent(panel, false);
-            image.rectTransform.sizeDelta = new Vector2(width, height);
-            image.rectTransform.anchoredPosition = new Vector2(x, y);
-            image.color = color;
-            image.raycastTarget = false;
-            return image.rectTransform;
-        }
-
-        Text Label(string name, int size, float y, Color color)
-        {
-            var label = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
-            label.rectTransform.SetParent(panel, false);
-            label.rectTransform.sizeDelta = new Vector2(560, 64);
-            label.rectTransform.anchoredPosition = new Vector2(0, y);
-            label.font = font;
-            label.fontSize = size;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = color;
-            label.raycastTarget = false;
-            var outline = label.GetComponent<Outline>();
-            outline.effectColor = Ink;
-            outline.effectDistance = new Vector2(2, -2);
-            return label;
-        }
-
-        Block("Frame", 560, 104, 0, Ink);
-        Block("Gilt edge", 552, 96, 0, Gold);
-        Block("Oak", 546, 90, 0, new Color32(103, 53, 26, 255));
-        Block("Inset", 530, 34, -22, Ink);
-        banner.fill = Block("Health", 520, 24, -22, new Color32(193, 37, 34, 255));
+        HudStyle.Frame(panel);
+        HudStyle.Block(panel, "Inset", 530, 34, -22, HudStyle.Ink);
+        banner.fill = HudStyle.Block(panel, "Health", 520, 24, -22, new Color32(193, 37, 34, 255));
         banner.fill.pivot = new Vector2(0, .5f);
         banner.fill.anchoredPosition = new Vector2(-260, -22);
-        var sheen = Block("Sheen", 520, 5, 0, new Color32(255, 209, 137, 85));
+        var sheen = HudStyle.Block(panel, "Sheen", 520, 5, 0, new Color32(255, 209, 137, 85));
         sheen.SetParent(banner.fill, false);
         sheen.anchoredPosition = new Vector2(0, 9.5f);
         for (int side = -1; side <= 1; side += 2)
         {
-            Block("Inlay", 100, 2, 20, Gold, side * 197);
-            Block("Stud", 12, 12, 20, Gold, side * 247).localRotation = Quaternion.Euler(0, 0, 45);
+            HudStyle.Block(panel, "Inlay", 100, 2, 20, HudStyle.Gold, side * 197);
+            HudStyle.Block(panel, "Stud", 12, 12, 20, HudStyle.Gold, side * 247).localRotation = Quaternion.Euler(0, 0, 45);
         }
-        Label("Title", 40, 20, Gold).text = "Jottun King";
-        banner.arrival = Label("Arrival", 34, -88, new Color32(255, 249, 218, 255));
+        HudStyle.Label(panel, font, "Title", 40, 20, HudStyle.Gold, 560).text = "Jottun King";
+        banner.arrival = HudStyle.Label(panel, font, "Arrival", 34, -88, HudStyle.Cream, 560);
         return banner;
     }
 

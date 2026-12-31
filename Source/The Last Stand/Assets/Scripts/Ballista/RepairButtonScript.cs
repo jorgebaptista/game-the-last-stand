@@ -39,6 +39,7 @@ public class RepairButtonScript : MonoBehaviour
     public void UpdateButton()
     {
         buttonImage.sprite = levelManager.currentMoney >= price ? activeSprite : inactiveSprite;
-        priceText.color = levelManager.currentMoney >= price ? Color.white : Color.red;
+        priceText.text = price.ToString();
+        priceText.color = levelManager.currentMoney >= price ? HudStyle.Cream : HudStyle.Shortfall;
     }
 }

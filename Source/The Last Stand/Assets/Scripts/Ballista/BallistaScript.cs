@@ -84,6 +84,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
     private Rigidbody2D boltBody;
     private bool fullyCharged;
     public int HealthPercent => Mathf.FloorToInt(100 * currentLife / life);
+    public float RepairAmount => Mathf.Min(life - currentLife, life * repairPercent);
 
     private SpriteRenderer mySpriteRenderer;
     private Animator myAnimator;
@@ -300,13 +301,11 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
     public void Repair()
     {
-        if (levelManager.currentMoney >= repairPrice)
+        if (currentLife < life && levelManager.currentMoney >= repairPrice)
         {
+            currentLife += RepairAmount;
             levelManager.UpdateMoney(-repairPrice);
             repairButton.UpdateButton();
-
-            currentLife += (life * repairPercent);
-            if (currentLife > life) currentLife = life;
             UpdateUI();
             ShowRepairCanvas();
             uIManager.UpdateTrapMenu();

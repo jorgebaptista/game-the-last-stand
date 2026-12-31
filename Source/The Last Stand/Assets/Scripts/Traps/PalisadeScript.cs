@@ -9,6 +9,9 @@ public class PalisadeScript : MonoBehaviour, IDamageable
     [SerializeField]
     private float life = 100f;
 
+    /// <summary>Health of a newly built palisade.</summary>
+    public float MaxHealth => life;
+
     [Space]
     [SerializeField]
     [Range(0, 1)]

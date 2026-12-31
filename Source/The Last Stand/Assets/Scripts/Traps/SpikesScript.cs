@@ -10,6 +10,9 @@ public class SpikesScript : TrapScript
     [SerializeField]
     private float damage = 10f;
 
+    /// <summary>Damage dealt to each enemy per trigger.</summary>
+    public float Damage => damage;
+
     private Collider2D[] enemyColliders;
 
     private void Attack()

@@ -78,6 +78,8 @@ public class UIManagerScript : MonoBehaviour
     private Text comboPreview;
     private GameObject placementPrice;
     private BossBanner bossBanner;
+    private ShopTooltip card;
+    public WaveBanner Waves { get; private set; }
     private EnemyScript boss;
     private float displayedHealth;
     private ApproachCue approach;
@@ -103,18 +105,8 @@ public class UIManagerScript : MonoBehaviour
         baseSize = gameCamera.orthographicSize;
         FitBattlefield();
         Feedback = VolleyFeedback.Create(hud);
-        hint = new GameObject("Volley hint", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
-        hint.rectTransform.SetParent(hud, false);
+        hint = HudStyle.Label(hud, waveText.font, "Volley hint", 42, 0, HudStyle.Cream, 1080, 78);
         hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(.5f, 1f);
-        hint.rectTransform.sizeDelta = new Vector2(1080, 78);
-        hint.font = waveText.font;
-        hint.fontSize = 42;
-        hint.alignment = TextAnchor.MiddleCenter;
-        hint.raycastTarget = false;
-        hint.color = new Color32(255, 249, 218, 255);
-        var outline = hint.GetComponent<Outline>();
-        outline.effectColor = new Color32(35, 21, 12, 245);
-        outline.effectDistance = new Vector2(2.5f, -2.5f);
         waveDetail = Instantiate(hint, hud);
         waveDetail.name = "Incoming enemies";
         waveDetail.fontSize = 34;
@@ -125,16 +117,25 @@ public class UIManagerScript : MonoBehaviour
         comboPreview.color = new Color32(162, 255, 247, 255);
         approach = ApproachCue.Create(hud);
         bossBanner = BossBanner.Create(hud, waveText.font);
+        Waves = WaveBanner.Create(hud, waveText.font);
+        card = new ShopTooltip(buildModeCanvas.transform, waveText.font, levelManager, trapManager, ballistaScript);
+        foreach (var hover in buildModeCanvas.GetComponentsInChildren<HoverTooltipScript>(true)) hover.Card = card;
+        ballistaScript.GetComponentInChildren<HoverTooltipScript>(true).Card = card;
+        HudStyle.StyleButtons(buildModeCanvas);
+        HudStyle.StyleButtons(pauseCanvas);
         waveText.fontSize = 50;
         undo = CreateUndoButton();
         foreach (var trap in trapButtonScripts)
         {
+            ((RectTransform)trap.transform).anchoredPosition = new Vector2(((int)trap.Type - 1) * 144, 105);
             var key = Instantiate(hint, trap.transform);
             key.name = "Shortcut";
             key.rectTransform.sizeDelta = new Vector2(48, 48);
-            key.rectTransform.anchoredPosition = new Vector2(-42, -8);
+            key.rectTransform.anchoredPosition = new Vector2(-48, -10);
             key.fontSize = 33;
             key.text = ((int)trap.Type + 1).ToString();
+            trap.CostLabel = HudStyle.Label(trap.transform, waveText.font, "Cost", 28, -73, HudStyle.Gold, 142, 42);
+            trap.CostLabel.text = trapManager.GetPrice(trap.Type) + " gold";
         }
     }
 
@@ -225,7 +226,8 @@ public class UIManagerScript : MonoBehaviour
             if (trapBackButton.activeInHierarchy) CollapseTrapMenu();
             else TogglePauseScreen();
         }
-        hint.enabled = !levelManager.isPaused && !trapBackButton.activeInHierarchy && comboPreview.text.Length == 0;
+        waveDetail.enabled = !levelManager.isPaused && !Waves.gameObject.activeSelf;
+        hint.enabled = waveDetail.enabled && !trapBackButton.activeInHierarchy && comboPreview.text.Length == 0;
         if (!buildModeCanvas.activeInHierarchy || levelManager.isPaused) return;
         undo.gameObject.SetActive(trapManager.CanUndo);
         if (Input.GetKeyDown(KeyCode.Space))
@@ -269,6 +271,7 @@ public class UIManagerScript : MonoBehaviour
     public void UpdateMoneyText(int money, int moneyGained)
     {
         moneyText.text = money.ToString();
+        card.Refresh();
         if (firstShop) ShowShopHint();
         if (moneyGained == 0) return;
         if (moneyAnimation.gameObject.activeInHierarchy && (moneyGained > 0) == (moneyGathered > 0))
@@ -307,13 +310,14 @@ public class UIManagerScript : MonoBehaviour
     public void ShowRemaining(int count)
     {
         waveDetail.rectTransform.anchoredPosition = new Vector2(0, -170);
-        waveDetail.text = count > 0 ? count + " left" : "Wave cleared!";
+        waveDetail.text = count > 0 ? count + " left" : "";
     }
     #endregion
 
     #region Build Mode UI
     public void ToggleBuildModeUI(bool toggle, bool untimed)
     {
+        Waves.Hide();
         firstShop = untimed;
         hint.text = "";
         hint.rectTransform.anchoredPosition = new Vector2(0, untimed ? -331 : -229);
@@ -386,6 +390,7 @@ public class UIManagerScript : MonoBehaviour
     /// Keep the scene's existing navigation buttons and artwork on every results panel.
     public void ShowResults(GameObject screen, bool won)
     {
+        Waves.Hide();
         approach.gameObject.SetActive(false);
         bossBanner.Hide();
         boss = null;
@@ -393,24 +398,36 @@ public class UIManagerScript : MonoBehaviour
         panel.sizeDelta = new Vector2(900, 600);
         var prompt = panel.Find("Text").GetComponent<Text>();
         var buttons = (RectTransform)panel.Find("Buttons");
-        buttons.anchoredPosition = new Vector2(0, -117);
+        buttons.anchoredPosition = new Vector2(0, -125);
         bool last = won && buttons.childCount == 1;
         var score = levelManager.Score;
-        if (won) StarRating.Create(panel, score.Stars(HealthPercent), 270, 125);
-        prompt.rectTransform.anchoredPosition = new Vector2(0, 0);
-        prompt.rectTransform.sizeDelta = new Vector2(770, 480);
-        prompt.color = new Color32(255, 248, 225, 255);
-        prompt.supportRichText = true;
-        prompt.fontSize = 35;
-        prompt.alignment = TextAnchor.MiddleCenter;
+        HudStyle.StyleButtons(screen);
+        prompt.gameObject.SetActive(false);
+        void Line(string name, string text, float y, int size, Color color, float width = 750, float x = 0)
+        {
+            var label = HudStyle.Label(panel, prompt.font, name, size, y, color, width, 64, x);
+            label.text = text;
+        }
+
         string title = last ? "Campaign complete!" : won ? "World defended!" : "The tower fell";
-        string accuracy = score.Shots > 0 ? score.Accuracy + "%" : "No shots";
+        Line("Title", title, won ? 205 : 170, 48, HudStyle.Gold);
+        if (won) StarRating.Create(panel, score.Stars(HealthPercent), 270, 125, animate: true);
+
+        void Stat(string label, string value, float x)
+        {
+            Line(label, label, won ? 40 : 72, 30, HudStyle.Cream, 178, x);
+            Line(label + " value", value, won ? -7 : 20, 40, HudStyle.Gold, 178, x);
+        }
+
+        Stat("Kills", score.Kills.ToString(), -267);
+        Stat("Trap kills", score.TrapKills.ToString(), -89);
+        Stat("Accuracy", score.Shots > 0 ? score.Accuracy + "%" : "N/A", 89);
+        Stat("Health", HealthPercent + "%", 267);
+        HudStyle.Block(panel, "Divider", 684, 2, won ? -44 : -28, HudStyle.Gold);
+        Line("Star goals", $"Bonus stars for {CampaignScore.HealthGoal}% health and {CampaignScore.AccuracyGoal}% accuracy",
+            won ? -76 : -62, 28, HudStyle.Cream);
         string next = last ? "Thank you for playing!" : won ? "Play the next level?" : "Try again?";
-        prompt.text = "<size=48><color=#FFD784>" + title + "</color></size>\n\n\n" +
-            "Kills  " + score.Kills + "     Trap kills  " + score.TrapKills + "\n" +
-            "Accuracy  " + accuracy + "     Health  " + HealthPercent + "%\n" +
-            "<size=28>Bonus stars for " + CampaignScore.HealthGoal + "% health and " + CampaignScore.AccuracyGoal +
-            "% accuracy</size>\n\n" + next + "\n\n";
+        Line("Next", next, -127, 34, HudStyle.Cream);
     }
 
     public void TogglePauseScreen()

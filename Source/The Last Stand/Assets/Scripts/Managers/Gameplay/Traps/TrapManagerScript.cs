@@ -142,7 +142,7 @@ public class TrapManagerScript : MonoBehaviour
                 }
             }
         }
-        if (hasCombo) ui.ShowComboPreview($"Spikes + Tar   {trap.price} gold   Slow and damage");
+        if (hasCombo) ui.ShowComboPreview($"Spikes + Tar   {trap.price} gold   {DescribeCombo()}");
     }
 
     public void HideTrapSpots()
@@ -155,6 +155,34 @@ public class TrapManagerScript : MonoBehaviour
     }
 
     public int GetPrice(TrapType trapType) => TryGetTrap(trapType, out var trap) ? trap.price : 0;
+
+    private static int SlowPercent(float speedMultiplier) => Mathf.RoundToInt((1f - speedMultiplier) * 100f);
+
+    /// <summary>Describe a shop trap in two lines, or return empty text if unavailable.</summary>
+    public string Describe(TrapType type)
+    {
+        if (!TryGetTrap(type, out var trap) || !trap.prefab) return "";
+        switch (type)
+        {
+            case TrapType.Palisade when trap.prefab.TryGetComponent(out PalisadeScript wall):
+                return $"Absorbs {wall.MaxHealth} HP of damage\nBlocks enemies until it breaks";
+            case TrapType.Spikes when trap.prefab.TryGetComponent(out SpikesScript spikes):
+                return $"{spikes.Damage} damage per trigger\nPair with Tar to slow enemies";
+            case TrapType.Tar when trap.prefab.TryGetComponent(out TarScript tar):
+                return $"Slows enemies by {SlowPercent(tar.SpeedMultiplier)}%\nPair with Spikes for damage";
+            default:
+                return "";
+        }
+    }
+
+    /// <summary>Describe the combined trap in one line using its own prefab settings.</summary>
+    public string DescribeCombo()
+    {
+        foreach (var craft in craftList)
+            if (craft.prefab && craft.prefab.TryGetComponent(out SpikeTarScript combo))
+                return $"{combo.Damage} damage and {SlowPercent(combo.SpeedMultiplier)}% slower movement";
+        return "";
+    }
 
     private bool TryGetTrap(TrapType trapType, out TrapList result)
     {

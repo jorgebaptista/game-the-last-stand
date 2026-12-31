@@ -69,6 +69,7 @@ public class MenuManagerScript : MonoBehaviour
 
     private void Start()
     {
+        HudStyle.StyleButtons(mainMenu.transform.root.gameObject);
         foreach (Transform button in buttonsCampaign.transform)
         {
             if (!button.name.StartsWith("Level")) continue;

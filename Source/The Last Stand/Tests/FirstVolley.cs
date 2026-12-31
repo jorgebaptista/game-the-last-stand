@@ -41,8 +41,9 @@ public static class FirstVolley
             SceneManagerScript.instance.ActivateAsyncScene();
             await Until(() => SceneManager.GetActiveScene().name == "Menu", "Menu never loaded");
         }
+        var old = Object.FindFirstObjectByType<LevelManagerScript>();
         SceneManagerScript.instance.LoadScene("Level1");
-        await Until(() => SceneManager.GetActiveScene().name == "Level1", "Level 1 never loaded");
+        await Until(() => old == null && SceneManager.GetActiveScene().name == "Level1", "Level 1 never loaded");
         await Advance(.25f);
     }
 
@@ -108,9 +109,9 @@ public static class FirstVolley
                 await Task.Yield();
             }
             Check(measured >= 3 && worst < 4, $"Guide mismatch at {measured} points, max error {worst} px");
+            // A jumping Draugr only pays out after landing. The impact can fade before then.
+            await Until(() => view.canvasRenderer.GetMesh()?.vertexCount == 32, "Expected eight impact sparks");
             await Until(() => level.currentMoney == 50, "First shot missed the moving Draugr");
-            await Advance(.04f);
-            Check(view.canvasRenderer.GetMesh().vertexCount == 32, "Expected eight impact sparks");
             Check(string.IsNullOrEmpty(GameObject.Find("Volley hint").GetComponent<Text>().text), "Hint remained after charged hit");
             return $"PASS: {measured} guide points, max error {worst:F2} px, hit, sparks, gold, hint";
         }

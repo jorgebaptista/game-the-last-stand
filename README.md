@@ -15,6 +15,7 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 | Aim | Move the mouse to either side of the tower |
 | Shoot | Hold the left mouse button to charge, then release |
 | Reload early | Press **R** |
+| Check a purchase | Hover over a trap or repair icon to see its effect, price and how much more gold you need. |
 | Build | Choose a trap by clicking or press **1** for palisade, **2** for spikes or **3** for tar. Click a highlighted spot. |
 | Undo | Click **Undo** or press **Z** before the wave starts to refund the last trap or upgrade |
 | Start the next wave | Press **Space** or click **Start** or **Skip** |
@@ -23,6 +24,8 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 **Try this first.** Place spikes on one side of the tower. When you can afford tar, select it and look for the turquoise plus above your spikes. The preview shows the upgrade cost and effect. Combine the two to slow enemies as they take damage, then line up a shot while they bunch together. A fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
 **Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. In the last wave of Asgard, the Jottun King gets his own entrance and health bar.
+
+**Earn three stars.** Clear a world for the first star. Finish with at least 50% tower health for another and hit with at least 65% of your shots for the third. A bolt counts once for accuracy even if it hits several enemies. The map keeps your best rating.
 
 | Preview a trap upgrade | Choose a world |
 | --- | --- |
@@ -41,7 +44,7 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 
 We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap, a **How to Play** page under **Extras**, and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
 
-The new edition previews each wave, refills your bolts between fights and pauses when the game loses focus. Each victory earns one star. Finish with at least 50% tower health for another and hit with at least 65% of your shots for the third. A bolt counts once for accuracy even if it hits several enemies. The world map keeps your best rating.
+The new edition previews each wave, refills your bolts between fights and pauses when the game loses focus. Short banners announce each wave and its end. On victory, the stars light up one by one above your results.
 
 ## Run the project
 
@@ -50,7 +53,7 @@ The new edition previews each wave, refills your bolts between fights and pauses
 3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
 4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, trap previews and refunds, spawn warnings, boss health, wave progression, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, spawn warnings, boss health, wave transitions, animated stars, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
 
 ## Team and licences
 
