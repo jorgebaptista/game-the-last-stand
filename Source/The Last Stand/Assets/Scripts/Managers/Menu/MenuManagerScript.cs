@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 
+using UnityEngine.UI;
+
 public enum LevelSelectMode {Campaign, Survival}
 
 public class MenuManagerScript : MonoBehaviour
@@ -50,6 +52,9 @@ public class MenuManagerScript : MonoBehaviour
     private GameObject[] linkedExtrasMenus;
 
     private bool logoPulled;
+    private const string GuideSeen = "Midgard.guideSeen";
+    private HowToPlay guide;
+    private bool startingMidgard;
     private LevelSelectMode levelSelectMode;
 
     private void Update()
@@ -62,7 +67,8 @@ public class MenuManagerScript : MonoBehaviour
 
         if (Input.GetButtonDown("Cancel"))
         {
-            if (IsMenuActive(linkedExtrasMenus)) CollapseMenus(extrasMenu, linkedExtrasMenus, mainMenu);
+            if (guide.gameObject.activeSelf) CloseGuide();
+            else if (IsMenuActive(linkedExtrasMenus)) CollapseMenus(extrasMenu, linkedExtrasMenus, mainMenu);
             else CollapseMenus(mainMenu, linkedMainMenus);
         }
     }
@@ -70,6 +76,12 @@ public class MenuManagerScript : MonoBehaviour
     private void Start()
     {
         HudStyle.StyleButtons(mainMenu.transform.root.gameObject);
+        var help = System.Array.Find(linkedExtrasMenus, item => item && item.name == "*How to Play");
+        var panel = help.transform.Find("Panel");
+        panel.gameObject.SetActive(false);
+        help.transform.SetParent(mainMenu.GetComponentInParent<Canvas>(true).transform, false);
+        guide = HowToPlay.Create(help, panel.GetComponent<Image>(), panel.Find("Back").GetComponent<Button>(),
+            CloseGuide, StartMidgard);
         foreach (Transform button in buttonsCampaign.transform)
         {
             if (!button.name.StartsWith("Level")) continue;
@@ -141,7 +153,29 @@ public class MenuManagerScript : MonoBehaviour
     #region SceneManager
     public void LoadLevel(string sceneName)
     {
+        if (sceneName == "Level1" && !PlayerPrefs.HasKey(GuideSeen) && CampaignScore.Best(sceneName) == 0)
+        {
+            startingMidgard = true;
+            guide.ShowFirstPlay();
+            return;
+        }
         SceneManagerScript.instance.LoadScene(sceneName);
+    }
+
+    private void CloseGuide()
+    {
+        guide.gameObject.SetActive(false);
+        if (!startingMidgard) extrasMenu.SetActive(true);
+        startingMidgard = false;
+    }
+
+    private void StartMidgard()
+    {
+        if (!startingMidgard) return;
+        CloseGuide();
+        PlayerPrefs.SetInt(GuideSeen, 1);
+        PlayerPrefs.Save();
+        SceneManagerScript.instance.LoadScene("Level1");
     }
     public void Quit()
     {

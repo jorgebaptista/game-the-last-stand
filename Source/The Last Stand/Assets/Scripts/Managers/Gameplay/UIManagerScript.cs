@@ -79,6 +79,7 @@ public class UIManagerScript : MonoBehaviour
     private GameObject placementPrice;
     private BossBanner bossBanner;
     private ShopTooltip card;
+    private HowToPlay guide;
     public WaveBanner Waves { get; private set; }
     private EnemyScript boss;
     private float displayedHealth;
@@ -122,6 +123,7 @@ public class UIManagerScript : MonoBehaviour
         foreach (var hover in buildModeCanvas.GetComponentsInChildren<HoverTooltipScript>(true)) hover.Card = card;
         ballistaScript.GetComponentInChildren<HoverTooltipScript>(true).Card = card;
         HudStyle.StyleButtons(buildModeCanvas);
+        SetupPauseGuide();
         HudStyle.StyleButtons(pauseCanvas);
         waveText.fontSize = 50;
         undo = CreateUndoButton();
@@ -223,7 +225,7 @@ public class UIManagerScript : MonoBehaviour
         FitBattlefield();
         if (Input.GetButtonDown("Cancel"))
         {
-            if (trapBackButton.activeInHierarchy) CollapseTrapMenu();
+            if (!levelManager.isPaused && trapBackButton.activeInHierarchy) CollapseTrapMenu();
             else TogglePauseScreen();
         }
         waveDetail.enabled = !levelManager.isPaused && !Waves.gameObject.activeSelf;
@@ -387,6 +389,38 @@ public class UIManagerScript : MonoBehaviour
     #endregion
 
     #region Pause
+    private void SetupPauseGuide()
+    {
+        var menu = pauseMenu.transform;
+        var board = menu.Find("Panel").GetComponent<Image>();
+        var resume = menu.Find("ResumeButton").GetComponent<Button>();
+        var root = new GameObject("How to Play", typeof(RectTransform));
+        root.SetActive(false);
+        root.transform.SetParent(pauseCanvas.transform, false);
+        guide = HowToPlay.Create(root, board, resume, CloseGuide);
+        board.rectTransform.anchorMin = board.rectTransform.anchorMax = new Vector2(.5f, .5f);
+        board.rectTransform.sizeDelta = new Vector2(492, 652);
+        board.rectTransform.anchoredPosition = Vector2.zero;
+        HowToPlay.MakeButton(menu, resume, "How to Play", 0, 100, () =>
+        {
+            pauseMenu.SetActive(false);
+            guide.gameObject.SetActive(true);
+        });
+        string[] names = { "ResumeButton", "How to Play", "RestartButton", "OptionsButton", "ExitButton" };
+        for (int i = 0; i < names.Length; i++)
+        {
+            var button = (RectTransform)menu.Find(names[i]);
+            button.anchoredPosition = new Vector2(0, 200 - i * 100);
+            button.sizeDelta = new Vector2(280, 86);
+        }
+    }
+
+    private void CloseGuide()
+    {
+        guide.gameObject.SetActive(false);
+        pauseMenu.SetActive(true);
+    }
+
     /// Keep the scene's existing navigation buttons and artwork on every results panel.
     public void ShowResults(GameObject screen, bool won)
     {
@@ -432,7 +466,8 @@ public class UIManagerScript : MonoBehaviour
 
     public void TogglePauseScreen()
     {
-        if (!levelManager.isPaused) pauseCanvas.SetActive(true);
+        if (guide.gameObject.activeInHierarchy) CloseGuide();
+        else if (!levelManager.isPaused) pauseCanvas.SetActive(true);
         else CollapsePauseScreens();
     }
 

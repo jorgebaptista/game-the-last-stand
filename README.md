@@ -10,6 +10,8 @@ While you aim your ballista at a giant, a pack of Draugr closes in from behind. 
 
 Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to survive attacks from both directions.
 
+The first time you enter Midgard, **How to Play** waits for you to choose **Play Midgard**. Open it again from **Extras** or press **Esc** during a level and choose **How to Play**.
+
 | Action | Control |
 | --- | --- |
 | Aim | Move the mouse to either side of the tower |
@@ -42,7 +44,7 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 
 </details>
 
-We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap, a **How to Play** page under **Extras**, and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
+We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
 
 The new edition previews each wave, refills your bolts between fights and pauses when the game loses focus. Short banners announce each wave and its end. On victory, the stars light up one by one above your results.
 
