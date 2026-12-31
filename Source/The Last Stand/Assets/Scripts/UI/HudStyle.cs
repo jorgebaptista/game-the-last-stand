@@ -6,6 +6,7 @@ public static class HudStyle
 {
     public static readonly Color Ink = new Color32(39, 20, 13, 255);
     public static readonly Color Gold = new Color32(255, 202, 82, 255);
+    public static readonly Color Ember = new Color32(255, 119, 68, 255);
     public static readonly Color Cream = new Color32(255, 249, 218, 255);
     public static readonly Color Shortfall = new Color32(255, 151, 114, 255);
 

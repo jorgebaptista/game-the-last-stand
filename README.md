@@ -4,7 +4,7 @@
 
 While you aim your ballista at a giant, a pack of Draugr closes in from behind. In this tower defence game, a well-placed trap on one side buys you time to line up a shot on the other.
 
-![The Jottun King approaches from the right in the final wave of Asgard](Distribution/Promotional/Asgard.png)
+![The crimson Jottun King advances on the ballista in the final wave of Asgard](Distribution/Promotional/Asgard.png)
 
 ## How to play the Unity 6 edition
 
@@ -21,11 +21,15 @@ The first time you enter Midgard, **How to Play** waits for you to choose **Play
 | Build | Choose a trap by clicking or press **1** for palisade, **2** for spikes or **3** for tar. Click a highlighted spot. |
 | Undo | Click **Undo** or press **Z** before the wave starts to refund the last trap or upgrade |
 | Start the next wave | Press **Space** or click **Start** or **Skip** |
+| Buy heavy bolts | In the last shop or during wave five, press **F** or click **Heavy bolts** below your ammo. |
 | Pause | Press **Esc** |
+| Skip credits | Press **Esc** or click **Skip** |
 
 **Try this first.** Place spikes on one side of the tower. When you can afford tar, select it and look for the turquoise plus above your spikes. The preview shows the upgrade cost and effect. Combine the two to slow enemies as they take damage, then line up a shot while they bunch together. A fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
-**Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. In the last wave of Asgard, the Jottun King gets his own entrance and health bar.
+**Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. Look for the crimson Jottun King with gold horns in the last wave of Asgard.
+
+**Save some gold for wave five.** In each world, 1,000 gold buys four heavy bolts that deal 50% more damage. The orange ammo icons show which shots are boosted. Reloading keeps your remaining heavy bolts. After the fourth shot you can buy another set.
 
 **Earn three stars.** Clear a world for the first star. Finish with at least 50% tower health for another and hit with at least 65% of your shots for the third. A bolt counts once for accuracy even if it hits several enemies. The map keeps your best rating.
 
@@ -55,7 +59,7 @@ The new edition previews each wave, refills your bolts between fights and pauses
 3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
 4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, spawn warnings, boss health, wave transitions, animated stars, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, heavy bolts, spawn warnings, boss health and reach, wave transitions, animated stars, saved ratings, credits and focus loss. They use Unity Pipeline in a separate test copy.
 
 ## Team and licences
 

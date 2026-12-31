@@ -87,6 +87,10 @@ public class UIManagerScript : MonoBehaviour
     private Camera gameCamera;
     private float baseSize, lastAspect;
     private Button undo;
+    private RectTransform forge;
+    private Text forgeTitle, forgeDetail;
+    private int shownHeavy = -1;
+    public bool ForgeClick { get; private set; }
     private string preview;
     public int HealthPercent => ballistaScript.HealthPercent;
     public VolleyFeedback Feedback { get; private set; }
@@ -119,6 +123,15 @@ public class UIManagerScript : MonoBehaviour
         approach = ApproachCue.Create(hud);
         bossBanner = BossBanner.Create(hud, waveText.font);
         Waves = WaveBanner.Create(hud, waveText.font);
+        forge = new GameObject("Heavy bolts", typeof(RectTransform)).GetComponent<RectTransform>();
+        forge.SetParent(hud, false);
+        forge.anchorMin = forge.anchorMax = new Vector2(0, 1);
+        forge.sizeDelta = new Vector2(400, 104);
+        forge.anchoredPosition = new Vector2(230, -230);
+        HudStyle.Frame(forge);
+        forgeTitle = HudStyle.Label(forge, waveText.font, "Purchase", 31, 20, HudStyle.Gold, 384, 44);
+        forgeDetail = HudStyle.Label(forge, waveText.font, "Effect", 28, -20, HudStyle.Cream, 384, 44);
+        forge.gameObject.SetActive(false);
         card = new ShopTooltip(buildModeCanvas.transform, waveText.font, levelManager, trapManager, ballistaScript);
         foreach (var hover in buildModeCanvas.GetComponentsInChildren<HoverTooltipScript>(true)) hover.Card = card;
         ballistaScript.GetComponentInChildren<HoverTooltipScript>(true).Card = card;
@@ -191,6 +204,7 @@ public class UIManagerScript : MonoBehaviour
     public void TrackBoss(EnemyScript actor, bool fromLeft)
     {
         boss = actor;
+        actor.HideOverheadHealth();
         displayedHealth = actor.CurrentHealth;
         bossBanner.Show(fromLeft, displayedHealth);
     }
@@ -223,6 +237,7 @@ public class UIManagerScript : MonoBehaviour
     private void Update()
     {
         FitBattlefield();
+        UpdateForge();
         if (Input.GetButtonDown("Cancel"))
         {
             if (!levelManager.isPaused && trapBackButton.activeInHierarchy) CollapseTrapMenu();
@@ -249,6 +264,28 @@ public class UIManagerScript : MonoBehaviour
             if (button.Type == type) button.HighlightTraps();
     }
 
+    // Handle a forge click before the ballista polls the same mouse button.
+    private void UpdateForge()
+    {
+        if (!Input.GetMouseButton(0)) ForgeClick = false;
+        bool visible = ballistaScript.CanUseForge && !trapBackButton.activeInHierarchy &&
+            (ballistaScript.HeavyShots > 0 || levelManager.currentMoney >= BallistaScript.HeavyPrice);
+        if (forge.gameObject.activeSelf != visible) forge.gameObject.SetActive(visible);
+        if (!visible) return;
+        if (ballistaScript.HeavyShots == 0)
+        {
+            if (Input.GetMouseButtonDown(0) && RectTransformUtility.RectangleContainsScreenPoint(forge, Input.mousePosition))
+                ForgeClick = true;
+            if (ForgeClick || Input.GetKeyDown(KeyCode.F)) ballistaScript.BuyHeavyBolts();
+        }
+        int left = ballistaScript.HeavyShots;
+        if (left == shownHeavy) return;
+        shownHeavy = left;
+        forgeTitle.text = left > 0 ? "Heavy bolts loaded" : $"[F] Heavy bolts   {BallistaScript.HeavyPrice} gold";
+        int count = left > 0 ? left : BallistaScript.HeavyCount;
+        forgeDetail.text = $"{count} {(count == 1 ? "shot" : "shots")}   +{BallistaScript.HeavyBonus}% damage";
+    }
+
     #region (HUD) - Heads Up Display
     public void UpdateLifeBar(float lifePointsPercentage)
     {
@@ -267,7 +304,11 @@ public class UIManagerScript : MonoBehaviour
 
     public void UpdateAmmoImages(int currentAmmo)
     {
-        for (int i = 0; i < ammoImages.Length; i++) ammoImages[i].gameObject.SetActive(i < currentAmmo);
+        for (int i = 0; i < ammoImages.Length; i++)
+        {
+            ammoImages[i].gameObject.SetActive(i < currentAmmo);
+            ammoImages[i].color = i >= currentAmmo - ballistaScript.HeavyShots ? HudStyle.Ember : Color.white;
+        }
     }
 
     public void UpdateMoneyText(int money, int moneyGained)
@@ -305,7 +346,7 @@ public class UIManagerScript : MonoBehaviour
             if (preview.Length > 0) preview += "    ";
             string type = enemy.enemyType == EnemyType.DarkElf
                 ? (enemy.amount == 1 ? "Dark Elf" : "Dark Elves") : enemy.enemyType.ToString();
-            preview += enemy.amount + " " + type;
+            preview += enemy.isBoss ? "Jottun King" : enemy.amount + " " + type;
         }
     }
 

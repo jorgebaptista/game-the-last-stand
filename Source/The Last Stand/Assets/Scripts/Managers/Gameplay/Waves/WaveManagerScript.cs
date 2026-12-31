@@ -40,6 +40,7 @@ public class WaveManagerScript : MonoBehaviour
     private int currentWave, totalEnemies, enemiesAlive, remaining;
 
     public bool waveActive = false;
+    public bool FinalWave => currentWave == waves.Length - 1;
 
     private WaveScript[] waves;
     private GameObject[] spawners;
@@ -293,8 +294,9 @@ public class WaveManagerScript : MonoBehaviour
             actor.UpdateStats(enemyPicked.lifeMultiplier, enemyPicked.damageMultiplier,
                 enemyPicked.attackCooldownMultiplier, enemyPicked.speedMultiplier);
 
-            enemy.transform.position = spawner.position;
             enemy.transform.rotation = spawner.rotation;
+            if (actor is JottunScript giant) giant.SetKing(enemyPicked.isBoss, spawner.position);
+            else enemy.transform.position = spawner.position;
             enemy.SetActive(true);
             if (enemyPicked.isBoss) uIManager.TrackBoss(actor, fromLeft);
         }

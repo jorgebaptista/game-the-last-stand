@@ -85,6 +85,25 @@ public class BallistaScript : MonoBehaviour, IDamageable
     private bool fullyCharged;
     public int HealthPercent => Mathf.FloorToInt(100 * currentLife / life);
     public float RepairAmount => Mathf.Min(life - currentLife, life * repairPercent);
+    public const int HeavyPrice = 1000;
+    public const int HeavyCount = 4;
+    public const int HeavyBonus = 50;
+    public int HeavyShots { get; private set; }
+    public bool CanUseForge => isAlive && !levelManager.isPaused && waveManager.FinalWave &&
+        (levelManager.buildMode || waveManager.waveActive);
+
+    public void BuyHeavyBolts()
+    {
+        if (!CanUseForge || HeavyShots > 0 || levelManager.currentMoney < HeavyPrice) return;
+        HeavyShots = HeavyCount;
+        levelManager.UpdateMoney(-HeavyPrice);
+        uIManager.UpdateAmmoImages(currentAmmo);
+        if (levelManager.buildMode)
+        {
+            uIManager.UpdateTrapMenu();
+            if (repairButton.isActiveAndEnabled) repairButton.UpdateButton();
+        }
+    }
 
     private SpriteRenderer mySpriteRenderer;
     private Animator myAnimator;
@@ -124,7 +143,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
         {
             if (canShoot && !isReloading)
             {
-                if (Input.GetButton("Shoot"))
+                if (Input.GetButton("Shoot") && !uIManager.ForgeClick)
                 {
                     myAnimator.SetBool("Is Charging", true);
                     isCharging = true;
@@ -202,7 +221,11 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
         GameObject bolt = poolManager.GetCachedPrefab(boltPoolID);
 
-        bolt.GetComponent<BallistaBoltScript>().Prepare(currentDamage, uIManager.Feedback, fullyCharged, levelManager.Score);
+        bool heavy = HeavyShots > 0;
+        float damage = heavy ? currentDamage * (1f + HeavyBonus / 100f) : currentDamage;
+        bolt.GetComponent<BallistaBoltScript>().Prepare(damage, uIManager.Feedback, fullyCharged, levelManager.Score);
+        bolt.GetComponent<SpriteRenderer>().color = heavy ? HudStyle.Ember : Color.white;
+        if (heavy) HeavyShots--;
         if (fullyCharged) uIManager.ChargedShotFired();
         bolt.transform.position = shootPoint.position;
         bolt.transform.rotation = shootPoint.rotation;

@@ -56,6 +56,7 @@ public abstract class EnemyScript : MonoBehaviour
     public bool HasHealth => isAlive && currentLife > 0;
     /// Remaining health after applying this wave's multipliers and all incoming damage.
     public float CurrentHealth => currentLife;
+    public void HideOverheadHealth() => lifeBarCanvas.SetActive(false);
 
     private float currentLife, life, currentMoveSpeed, moveSpeed;
     protected float currentDamage, currentAttackCooldown;
@@ -144,7 +145,7 @@ public abstract class EnemyScript : MonoBehaviour
 
             if (currentLife <= 0) currentLife = 0;
 
-            UpdateLifeBar();
+            if (lifeBarCanvas.activeSelf) UpdateLifeBar();
 
             if (currentLife <= 0)
             {
