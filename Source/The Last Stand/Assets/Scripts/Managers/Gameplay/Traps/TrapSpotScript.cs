@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 
+using UnityEngine.UI;
+
 public class TrapSpotScript : MonoBehaviour
 {
     [Header("Settings")]
@@ -39,6 +41,10 @@ public class TrapSpotScript : MonoBehaviour
     private TrapManagerScript trapManager;
     private GameObject currentTrap;
 
+    internal bool CanUpgrade => !isEmpty && isCraftable && currentTrap;
+    private Color previewColor;
+    private GameObject upgradeMarker;
+
     private void Awake()
     {
         levelManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<LevelManagerScript>();
@@ -59,12 +65,38 @@ public class TrapSpotScript : MonoBehaviour
         currentHotspotSprite = hotspotSprite;
 
         mySpriteRenderer.sprite = currentHotspotSprite;
-        mySpriteRenderer.color = new Color(1, 1, 1, hoverTransparency);
+        previewColor = CanUpgrade ? new Color(0.35f, 1f, 1f) : new Color(1, 1, 1, hoverTransparency);
+        mySpriteRenderer.color = previewColor;
+        if (CanUpgrade && !upgradeMarker) upgradeMarker = CreateMarker();
+        if (upgradeMarker) upgradeMarker.SetActive(CanUpgrade);
 
         currentTrapPrefab = prefab;
 
         currentPrice = price;
         isCurrentCraftable = craftable;
+    }
+
+    // Attach the plus to the socket's world-space canvas so it stays aligned on resize.
+    private GameObject CreateMarker()
+    {
+        RectTransform Block(Transform parent, Vector2 size, Color32 color, float angle)
+        {
+            var image = new GameObject("Upgrade", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.raycastTarget = false;
+            image.color = color;
+            image.rectTransform.SetParent(parent, false);
+            image.rectTransform.sizeDelta = size;
+            image.rectTransform.localRotation = Quaternion.Euler(0, 0, angle);
+            return image.rectTransform;
+        }
+
+        var cyan = new Color32(148, 255, 246, 255);
+        var rim = Block(canvas.transform, Vector2.one * .72f, cyan, 45);
+        rim.anchoredPosition = new Vector2(0, .85f);
+        var face = Block(rim, Vector2.one * .61f, new Color32(46, 28, 16, 255), 0);
+        Block(face, new Vector2(.51f, .11f), cyan, 45);
+        Block(face, new Vector2(.51f, .11f), cyan, -45);
+        return rim.gameObject;
     }
 
     public void HideSpotLight()
@@ -77,7 +109,7 @@ public class TrapSpotScript : MonoBehaviour
 
     public void OnHover(bool hovering)
     {
-        mySpriteRenderer.color = hovering ? Color.white : new Color(1, 1, 1, hoverTransparency);
+        mySpriteRenderer.color = hovering ? Color.white : previewColor;
 
         if (currentTrapPrefab && isCraftable && currentTrap)
         {

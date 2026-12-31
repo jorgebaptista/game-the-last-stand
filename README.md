@@ -4,7 +4,7 @@
 
 While you aim your ballista at a giant, a pack of Draugr closes in from behind. In this tower defence game, a well-placed trap on one side buys you time to line up a shot on the other.
 
-![Firing the ballista from the central tower](Distribution/Promotional/Promotional_02.png)
+![The Jottun King approaches from the right in the final wave of Asgard](Distribution/Promotional/Asgard.png)
 
 ## How to play the Unity 6 edition
 
@@ -20,13 +20,24 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 | Start the next wave | Press **Space** or click **Start** or **Skip** |
 | Pause | Press **Esc** |
 
-**Try this first.** Place spikes on one side of the tower. When you can afford tar, add it to the same spot to slow enemies as they take damage. Line up a shot while they bunch together. In the Unity 6 edition, a fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
+**Try this first.** Place spikes on one side of the tower. When you can afford tar, select it and look for the turquoise plus above your spikes. The preview shows the upgrade cost and effect. Combine the two to slow enemies as they take damage, then line up a shot while they bunch together. A fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
-| Build your defences | Choose a world |
+**Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. In the last wave of Asgard, the Jottun King gets his own entrance and health bar.
+
+| Preview a trap upgrade | Choose a world |
 | --- | --- |
-| ![Trap placement between waves](Distribution/Promotional/Promotional_01.png) | ![Campaign map on the world tree](Distribution/Promotional/Promotional_03.png) |
+| ![Combining spikes and tar in Jottunheim](Distribution/Promotional/TrapUpgrade.png) | ![Original campaign map on the world tree](Distribution/Promotional/Promotional_03.png) |
 
 ## About this edition
+
+<details>
+<summary>Original 2018 gameplay</summary>
+
+| Trap placement | Defending the tower |
+| --- | --- |
+| ![Trap placement between waves](Distribution/Promotional/Promotional_01.png) | ![Firing the ballista from the central tower](Distribution/Promotional/Promotional_02.png) |
+
+</details>
 
 We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap, a **How to Play** page under **Extras**, and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
 
@@ -39,7 +50,7 @@ The new edition previews each wave, refills your bolts between fights and pauses
 3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
 4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, trap purchases and refunds, wave progression, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, trap previews and refunds, spawn warnings, boss health, wave progression, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
 
 ## Team and licences
 

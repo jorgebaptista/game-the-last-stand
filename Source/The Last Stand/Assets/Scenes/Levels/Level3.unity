@@ -5609,6 +5609,11 @@ Prefab:
       objectReference: {fileID: 0}
     - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
         type: 2}
+      propertyPath: enemyList.Array.data[2].isBoss
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 114247443945614806, guid: fc630c22f6598ea4a8a9ba68ae6224d5,
+        type: 2}
       propertyPath: enemyList.Array.data[2].damageMultiplier
       value: 5
       objectReference: {fileID: 0}

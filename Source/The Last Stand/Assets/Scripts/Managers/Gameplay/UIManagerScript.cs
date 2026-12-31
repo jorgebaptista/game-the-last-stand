@@ -75,6 +75,14 @@ public class UIManagerScript : MonoBehaviour
     private int shownSeconds = -1;
     private bool teachShot, firstShop;
     private Text waveDetail;
+    private Text comboPreview;
+    private GameObject placementPrice;
+    private BossBanner bossBanner;
+    private EnemyScript boss;
+    private float displayedHealth;
+    private ApproachCue approach;
+    private Camera gameCamera;
+    private float baseSize, lastAspect;
     private Button undo;
     private string preview;
     public int HealthPercent => ballistaScript.HealthPercent;
@@ -91,6 +99,9 @@ public class UIManagerScript : MonoBehaviour
         timedPosition = skipButton.anchoredPosition;
         skipLabel = skipButton.GetComponentInChildren<Text>(true);
         Transform hud = waveText.transform.parent.parent;
+        gameCamera = Camera.main;
+        baseSize = gameCamera.orthographicSize;
+        FitBattlefield();
         Feedback = VolleyFeedback.Create(hud);
         hint = new GameObject("Volley hint", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
         hint.rectTransform.SetParent(hud, false);
@@ -107,6 +118,13 @@ public class UIManagerScript : MonoBehaviour
         waveDetail = Instantiate(hint, hud);
         waveDetail.name = "Incoming enemies";
         waveDetail.fontSize = 34;
+        comboPreview = Instantiate(waveDetail, hud);
+        comboPreview.name = "Combo preview";
+        placementPrice = trapBackButton.transform.Find("Price").gameObject;
+        comboPreview.rectTransform.anchoredPosition = new Vector2(0, -332);
+        comboPreview.color = new Color32(162, 255, 247, 255);
+        approach = ApproachCue.Create(hud);
+        bossBanner = BossBanner.Create(hud, waveText.font);
         waveText.fontSize = 50;
         undo = CreateUndoButton();
         foreach (var trap in trapButtonScripts)
@@ -153,14 +171,61 @@ public class UIManagerScript : MonoBehaviour
             TogglePauseScreen();
     }
 
+    /// Show the upgrade price only while a compatible placement is selected.
+    public void ShowComboPreview(string text)
+    {
+        comboPreview.text = text ?? "";
+        placementPrice.SetActive(string.IsNullOrEmpty(text));
+    }
+
+    /// Preview the actual side selected by the wave manager.
+    public void WarnApproach(bool fromLeft, bool giant, float delay)
+    {
+        approach.Schedule(fromLeft, giant, delay);
+    }
+
+    /// Follow the single marked enemy from its initial spawn through its last hit.
+    public void TrackBoss(EnemyScript actor, bool fromLeft)
+    {
+        boss = actor;
+        displayedHealth = actor.CurrentHealth;
+        bossBanner.Show(fromLeft, displayedHealth);
+    }
+
+    private void LateUpdate()
+    {
+        if (!boss) return;
+        if (!boss.isActiveAndEnabled || !boss.HasHealth)
+        {
+            bossBanner.Hide();
+            boss = null;
+        }
+        else if (boss.CurrentHealth != displayedHealth)
+        {
+            displayedHealth = boss.CurrentHealth;
+            bossBanner.SetHealth(displayedHealth);
+        }
+    }
+
+    // Keep the outside trap sockets in view in narrower windows without moving any actors.
+    private void FitBattlefield()
+    {
+        float aspect = gameCamera.aspect;
+        if (aspect <= 0 || lastAspect == aspect) return;
+        lastAspect = aspect;
+        gameCamera.orthographicSize = baseSize * Mathf.Max(1f, (16f / 9f) / aspect);
+        gameCamera.backgroundColor = new Color32(27, 18, 14, 255);
+    }
+
     private void Update()
     {
+        FitBattlefield();
         if (Input.GetButtonDown("Cancel"))
         {
             if (trapBackButton.activeInHierarchy) CollapseTrapMenu();
             else TogglePauseScreen();
         }
-        hint.enabled = !levelManager.isPaused && !trapBackButton.activeInHierarchy;
+        hint.enabled = !levelManager.isPaused && !trapBackButton.activeInHierarchy && comboPreview.text.Length == 0;
         if (!buildModeCanvas.activeInHierarchy || levelManager.isPaused) return;
         undo.gameObject.SetActive(trapManager.CanUndo);
         if (Input.GetKeyDown(KeyCode.Space))
@@ -321,6 +386,9 @@ public class UIManagerScript : MonoBehaviour
     /// Keep the scene's existing navigation buttons and artwork on every results panel.
     public void ShowResults(GameObject screen, bool won)
     {
+        approach.gameObject.SetActive(false);
+        bossBanner.Hide();
+        boss = null;
         var panel = (RectTransform)screen.transform.Find("Popup/Panel");
         panel.sizeDelta = new Vector2(900, 600);
         var prompt = panel.Find("Text").GetComponent<Text>();

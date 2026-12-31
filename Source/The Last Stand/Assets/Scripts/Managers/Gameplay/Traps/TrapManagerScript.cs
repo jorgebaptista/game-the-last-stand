@@ -117,68 +117,54 @@ public class TrapManagerScript : MonoBehaviour
     public void HighlightSpots(TrapType trapType)
     {
         HideTrapSpots();
-        if (!level.buildMode || level.currentMoney < GetPrice(trapType)) return;
+        if (!level.buildMode || !TryGetTrap(trapType, out var trap) || level.currentMoney < trap.price) return;
+        var trapMode = trapType == TrapType.Palisade ? TrapMode.Defense : TrapMode.Offense;
+        bool hasCombo = false;
         foreach (GameObject trapSpot in trapSpots)
         {
             TrapSpotScript trapSpotScript = trapSpot.GetComponent<TrapSpotScript>();
 
-            //can be optimized
-            TrapMode trapMode;
-            if (trapType == TrapType.Palisade) trapMode = TrapMode.Defense;
-            else trapMode = TrapMode.Offense;
-
             if (trapSpotScript.trapMode == trapMode && trapSpotScript.isEmpty)
             {
-                foreach (TrapList trap in trapList)
-                {
-                    if (trap.trapType == trapType)
-                    {
-                        trapSpotScript.HighLight(trapType, trap.hotspotSprite, trap.prefab, trap.price, trap.isCraftable);
-                        break;
-                    }
-                }
+                trapSpotScript.HighLight(trapType, trap.hotspotSprite, trap.prefab, trap.price, trap.isCraftable);
             }
-            else if (!trapSpotScript.isEmpty && trapSpotScript.isCraftable)
+            else if (trapSpotScript.CanUpgrade)
             {
                 foreach (CraftList craft in craftList)
                 {
                     if (trapSpotScript.trapType == craft.trapType && trapType == craft.trapType2 || 
                         trapSpotScript.trapType == craft.trapType2 && trapType == craft.trapType)
                     {
-                        foreach (TrapList trap in trapList)
-                        {
-                            if (trap.trapType == trapType)
-                            {
-                                trapSpotScript.HighLight(trapType, craft.hotspotSprite, craft.prefab, trap.price, false);
-                                break;
-                            }
-                        }
+                        trapSpotScript.HighLight(trapType, craft.hotspotSprite, craft.prefab, trap.price, false);
+                        hasCombo = true;
+                        break;
                     }
                 }
             }
         }
+        if (hasCombo) ui.ShowComboPreview($"Spikes + Tar   {trap.price} gold   Slow and damage");
     }
 
     public void HideTrapSpots()
     {
+        ui.ShowComboPreview(null);
         foreach (GameObject trapSpot in trapSpots)
         {
             trapSpot.GetComponent<TrapSpotScript>().HideSpotLight();
         }
     }
 
-    public int GetPrice(TrapType trapType)
-    {
-        int price = 0;
+    public int GetPrice(TrapType trapType) => TryGetTrap(trapType, out var trap) ? trap.price : 0;
 
-        foreach (TrapList trap in trapList)
+    private bool TryGetTrap(TrapType trapType, out TrapList result)
+    {
+        foreach (var trap in trapList)
         {
-            if (trapType == trap.trapType)
-            {
-                price = trap.price;
-                break;
-            }
+            if (trapType != trap.trapType) continue;
+            result = trap;
+            return true;
         }
-        return price;
+        result = default;
+        return false;
     }
 }

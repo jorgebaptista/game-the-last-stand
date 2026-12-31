@@ -155,7 +155,8 @@ public static class FirstVolley
         var key = "FinaleTest-" + Guid.NewGuid();
         const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic |
             System.Reflection.BindingFlags.Instance;
-        var health = typeof(EnemyScript).GetField("currentLife", fields);
+        var banner = Object.FindFirstObjectByType<BossBanner>(FindObjectsInactive.Include);
+        bool sawBoss = false;
         typeof(LevelManagerScript).GetField("levelName", fields).SetValue(level, key);
         float speed = Time.timeScale;
         try
@@ -173,7 +174,20 @@ public static class FirstVolley
                     foreach (var e in Object.FindObjectsByType<EnemyScript>(FindObjectsSortMode.None))
                     {
                         // Draugr pay out after landing, sometimes several frames after a hit.
-                        if ((float)health.GetValue(e) <= 0) continue;
+                        if (!e.HasHealth) continue;
+                        if (i == 4 && e is JottunScript)
+                        {
+                            Check(banner.gameObject.activeSelf, "Missing final boss entrance");
+                            if (!sawBoss)
+                            {
+                                sawBoss = true;
+                                e.TakeDamage(e.CurrentHealth * .25f, byTrap: true);
+                                continue;
+                            }
+                            Check(Mathf.Approximately(banner.transform.Find("Health").localScale.x, .75f),
+                                "Boss bar did not follow trap damage");
+                        }
+                        if (i < 4) Check(!banner.gameObject.activeSelf, "Ordinary giant triggered boss UI");
                         e.TakeDamage(10000);
                         kills++;
                     }
@@ -181,6 +195,7 @@ public static class FirstVolley
                 }, "Wave stalled");
                 Check(kills == counts[i], $"Expected {counts[i]} kills, got {kills}");
             }
+            Check(sawBoss && !banner.gameObject.activeSelf, "Boss never spawned or banner stayed on screen");
             Check(level.isPaused && PlayerPrefs.GetString(key) == "done", "Victory did not trigger");
             Check(level.Score.Kills == 248 && CampaignScore.Best(key) == 2, "Incorrect victory results");
             Check(Object.FindFirstObjectByType<StarRating>() != null, "Missing victory stars");

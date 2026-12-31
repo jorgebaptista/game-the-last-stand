@@ -54,6 +54,8 @@ public abstract class EnemyScript : MonoBehaviour
 
     protected bool isAlive, isAttacking, isSlowed;
     public bool HasHealth => isAlive && currentLife > 0;
+    /// Remaining health after applying this wave's multipliers and all incoming damage.
+    public float CurrentHealth => currentLife;
 
     private float currentLife, life, currentMoveSpeed, moveSpeed;
     protected float currentDamage, currentAttackCooldown;

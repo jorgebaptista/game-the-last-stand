@@ -60,7 +60,7 @@ public class WaveManagerScript : MonoBehaviour
         public float lifeMultiplier, damageMultiplier, attackCooldownMultiplier, speedMultiplier, probability;
 
         [HideInInspector]
-        public bool isActiveThisWave;
+        public bool isActiveThisWave, isBoss;
     }
     #endregion
 
@@ -116,6 +116,7 @@ public class WaveManagerScript : MonoBehaviour
                 if (enemyList[k].enemyType == waves[currentWave].enemyList[i].enemyType)
                 {
                     enemyList[k].amount = waves[currentWave].enemyList[i].amount;
+                    enemyList[k].isBoss = waves[currentWave].enemyList[i].isBoss;
                     enemyList[k].lifeMultiplier = waves[currentWave].enemyList[i].lifeMultiplier;
                     enemyList[k].damageMultiplier = waves[currentWave].enemyList[i].damageMultiplier;
                     enemyList[k].attackCooldownMultiplier = waves[currentWave].enemyList[i].attackCooldownMultiplier;
@@ -254,9 +255,13 @@ public class WaveManagerScript : MonoBehaviour
             --incomingEnemies;
             ++enemiesAlive;
 
+            // Choose once so the warning always matches the actual arrival.
+            Transform spawner = spawners[Random.Range(0, spawners.Length)].transform;
+            bool fromLeft = spawner.position.x < 0;
+            uIManager.WarnApproach(fromLeft, pickedEnemy.enemyType == EnemyType.Jottun, spawnTimer);
             yield return new WaitForSeconds(spawnTimer);
 
-            SpawnEnemy(pickedEnemy);
+            SpawnEnemy(pickedEnemy, spawner, fromLeft);
         }
 
         yield return new WaitUntil(() => enemiesAlive == 0);
@@ -276,20 +281,20 @@ public class WaveManagerScript : MonoBehaviour
         uIManager.ShowRemaining(--remaining);
     }
 
-    private void SpawnEnemy(Enemy enemyPicked)
+    private void SpawnEnemy(Enemy enemyPicked, Transform spawner, bool fromLeft)
     {
         GameObject enemy = poolManager.GetCachedPrefab(enemyPicked.poolID);
 
         if (enemy != null)
         {
-            Transform spawner = spawners[Random.Range(0, spawners.Length)].GetComponent<Transform>();
-
-            enemy.GetComponent<EnemyScript>().UpdateStats(enemyPicked.lifeMultiplier, enemyPicked.damageMultiplier,
+            var actor = enemy.GetComponent<EnemyScript>();
+            actor.UpdateStats(enemyPicked.lifeMultiplier, enemyPicked.damageMultiplier,
                 enemyPicked.attackCooldownMultiplier, enemyPicked.speedMultiplier);
 
             enemy.transform.position = spawner.position;
             enemy.transform.rotation = spawner.rotation;
             enemy.SetActive(true);
+            if (enemyPicked.isBoss) uIManager.TrackBoss(actor, fromLeft);
         }
         else Debug.LogError("PoolManager not returning Cached Object: " + enemy.name + ".");
     }
