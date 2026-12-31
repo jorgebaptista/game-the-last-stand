@@ -27,6 +27,7 @@ public class TrapButtonScript : MonoBehaviour
     private Image myImage;
 
     private int price;
+    public TrapType Type => trapType;
 
     private LevelManagerScript levelManager;
     private UIManagerScript uIManager;

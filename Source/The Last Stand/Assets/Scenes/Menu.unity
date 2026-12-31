@@ -6302,7 +6302,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Spend gold on traps between waves.
+  m_Text: Traps 1-3. Z undoes. Space starts a wave.
 --- !u!222 &1491391241
 CanvasRenderer:
   m_ObjectHideFlags: 0

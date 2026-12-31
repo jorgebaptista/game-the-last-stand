@@ -53,6 +53,7 @@ public abstract class EnemyScript : MonoBehaviour
     protected string deathSound;
 
     protected bool isAlive, isAttacking, isSlowed;
+    public bool HasHealth => isAlive && currentLife > 0;
 
     private float currentLife, life, currentMoveSpeed, moveSpeed;
     protected float currentDamage, currentAttackCooldown;
@@ -93,7 +94,7 @@ public abstract class EnemyScript : MonoBehaviour
         lifeBarImage.fillAmount = 1f;
 
         myCollider2D.enabled = true;
-        myRigidBody2D.isKinematic = false;
+        myRigidBody2D.bodyType = RigidbodyType2D.Dynamic;
         mySpriteRenderer.color = Color.white;
     }
 
@@ -133,9 +134,9 @@ public abstract class EnemyScript : MonoBehaviour
     }
 
     #region Life
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, bool byTrap = false)
     {
-        if (isAlive)
+        if (HasHealth)
         {
             currentLife -= damage;
 
@@ -143,7 +144,11 @@ public abstract class EnemyScript : MonoBehaviour
 
             UpdateLifeBar();
 
-            if (currentLife <= 0) Die();
+            if (currentLife <= 0)
+            {
+                LevelManager.Score.Killed(byTrap);
+                Die();
+            }
         }
     }
 
@@ -179,7 +184,7 @@ public abstract class EnemyScript : MonoBehaviour
             myAnimator.SetTrigger("Die");
 
             myCollider2D.enabled = false;
-            myRigidBody2D.isKinematic = true;
+            myRigidBody2D.bodyType = RigidbodyType2D.Kinematic;
 
             LevelManager.UpdateMoney(money);
             waveManager.UpdateEnemiesAlive();

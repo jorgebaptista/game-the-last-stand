@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// Draws the bolt's first few physics steps and short-lived hit sparks in HUD space.
+/// Draws the bolt guide and impacts, restoring camera kick before player input.
+[DefaultExecutionOrder(-100)]
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class VolleyFeedback : Graphic
 {
@@ -12,6 +13,13 @@ public sealed class VolleyFeedback : Graphic
     private Vector2 origin, velocity, gravity, hitPoint;
     private float charge, hitTime = -1;
     private bool aiming, heavyHit;
+    private readonly Popup[] numbers = new Popup[6];
+    private Popup combo;
+    private int nextNumber;
+    private Vector3 restingPosition;
+    private bool displaced;
+    private float kickUntil, kickStrength;
+    private const float KickDuration = .12f;
 
     public static VolleyFeedback Create(Transform hud)
     {
@@ -24,6 +32,10 @@ public sealed class VolleyFeedback : Graphic
         view.rectTransform.sizeDelta = Vector2.zero;
         view.transform.SetAsFirstSibling();
         view.worldCamera = Camera.main;
+        var font = hud.GetComponentInChildren<Text>(true).font;
+        for (int i = 0; i < view.numbers.Length; i++)
+            view.numbers[i] = new Popup(view.transform, font, "Bolt damage");
+        view.combo = new Popup(view.transform, font, "Bolt combo");
         return view;
     }
 
@@ -44,18 +56,103 @@ public sealed class VolleyFeedback : Graphic
         SetVerticesDirty();
     }
 
-    public void Hit(Vector2 point, bool full)
+    /// Shows the shot's damage and updates the callout on consecutive kills by this bolt.
+    public void Hit(Vector2 point, bool full, float damage = 0, int kills = 0, bool giantKill = false)
     {
         hitPoint = point;
         hitTime = Time.time;
         heavyHit = full;
+        if (damage > 0)
+        {
+            var center = Project(point);
+            numbers[nextNumber].Show(Mathf.RoundToInt(damage).ToString(), center + Vector2.up * 50,
+                full ? Gold : Color.white, full ? 44 : 34, .55f);
+            nextNumber = (nextNumber + 1) % numbers.Length;
+            if (kills >= 2)
+                combo.Show(kills == 2 ? "Double kill!" : "Triple kill!", center + Vector2.up * 108,
+                    Gold, 32, .8f);
+        }
+        if (full || giantKill)
+        {
+            kickUntil = Time.unscaledTime + KickDuration;
+            kickStrength = giantKill ? .065f : .032f;
+        }
+    }
+
+    private void Update() => RestoreCamera();
+
+    private void RestoreCamera()
+    {
+        if (displaced && worldCamera) worldCamera.transform.localPosition = restingPosition;
+        displaced = false;
+    }
+
+    protected override void OnDisable()
+    {
+        RestoreCamera();
+        kickUntil = 0;
+        base.OnDisable();
     }
 
     private void LateUpdate()
     {
+        if (combo == null) return;
+        foreach (var number in numbers) number.Tick();
+        combo.Tick();
+
+        float remaining = (kickUntil - Time.unscaledTime) / KickDuration;
+        if (remaining > 0 && Time.timeScale > 0)
+        {
+            restingPosition = worldCamera.transform.localPosition;
+            float offset = kickStrength * remaining * Mathf.Cos(remaining * Mathf.PI * 2);
+            worldCamera.transform.localPosition = restingPosition + Vector3.up * offset;
+            displaced = true;
+        }
         if (hitTime < 0) return;
         if (Time.time - hitTime >= SparkLifetime) hitTime = -1;
         SetVerticesDirty();
+    }
+
+    private sealed class Popup
+    {
+        private readonly Text label;
+        private Vector2 origin;
+        private float start, duration;
+
+        public Popup(Transform parent, Font font, string name)
+        {
+            label = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
+            label.rectTransform.SetParent(parent, false);
+            label.rectTransform.sizeDelta = new Vector2(320, 80);
+            label.font = font;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            var outline = label.GetComponent<Outline>();
+            outline.effectColor = Ink;
+            outline.effectDistance = new Vector2(2, -2);
+            label.enabled = false;
+        }
+
+        public void Show(string message, Vector2 position, Color color, int size, float lifetime)
+        {
+            origin = position;
+            start = Time.unscaledTime;
+            duration = lifetime;
+            label.text = message;
+            label.color = color;
+            label.fontSize = size;
+            label.enabled = true;
+            Tick();
+        }
+
+        public void Tick()
+        {
+            if (!label.enabled) return;
+            float progress = (Time.unscaledTime - start) / duration;
+            label.rectTransform.anchoredPosition = origin + Vector2.up * (progress * 54);
+            label.canvasRenderer.SetAlpha(Mathf.Clamp01((1 - progress) * 3));
+            if (progress >= 1) label.enabled = false;
+        }
     }
 
     private Vector2 Project(Vector2 point)

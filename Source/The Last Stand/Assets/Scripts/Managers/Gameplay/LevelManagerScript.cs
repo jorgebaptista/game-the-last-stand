@@ -34,6 +34,7 @@ public class LevelManagerScript : MonoBehaviour
     private bool opening, waitForPlayer;
     private bool firstShopVisited;
     private bool IsTutorial => levelName == "Level1";
+    public CampaignScore Score { get; } = new CampaignScore();
 
     private UIManagerScript uIManager;
     private WaveManagerScript waveManager;
@@ -63,7 +64,7 @@ public class LevelManagerScript : MonoBehaviour
 
     public void ToggleBuildMode(bool toggle)
     {
-        if (!toggle && !buildMode) return;
+        if (!toggle && (!buildMode || isPaused)) return;
         buildMode = toggle;
         waitForPlayer = toggle && IsTutorial && !opening && !firstShopVisited;
         if (waitForPlayer)
@@ -105,16 +106,16 @@ public class LevelManagerScript : MonoBehaviour
     {
         TogglePause(true);
         loseScreen.SetActive(true);
+        uIManager.ShowResults(loseScreen, false);
 
         AudioManagerScript.instance.StopAllSounds();
     }
     public void GameWin()
     {
-        PlayerPrefs.SetString(levelName, "done");
-        PlayerPrefs.Save();
-
         TogglePause(true);
         winScreen.SetActive(true);
+        Score.SaveWin(levelName, uIManager.HealthPercent);
+        uIManager.ShowResults(winScreen, true);
 
         AudioManagerScript.instance.StopAllSounds();
     }

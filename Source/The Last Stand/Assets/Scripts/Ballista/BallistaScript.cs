@@ -83,6 +83,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
     private bool isFacingRight = true;
     private Rigidbody2D boltBody;
     private bool fullyCharged;
+    public int HealthPercent => Mathf.FloorToInt(100 * currentLife / life);
 
     private SpriteRenderer mySpriteRenderer;
     private Animator myAnimator;
@@ -200,7 +201,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
         GameObject bolt = poolManager.GetCachedPrefab(boltPoolID);
 
-        bolt.GetComponent<BallistaBoltScript>().Prepare(currentDamage, uIManager.Feedback, fullyCharged);
+        bolt.GetComponent<BallistaBoltScript>().Prepare(currentDamage, uIManager.Feedback, fullyCharged, levelManager.Score);
         if (fullyCharged) uIManager.ChargedShotFired();
         bolt.transform.position = shootPoint.position;
         bolt.transform.rotation = shootPoint.rotation;
@@ -209,6 +210,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
         AudioManagerScript.instance.PlaySound(attackSound, name, fullyCharged ? .88f : 1f);
 
+        levelManager.Score.Fired();
         --currentAmmo;
 
         if (currentAmmo == 0) StartCoroutine(Reload());
@@ -221,6 +223,19 @@ public class BallistaScript : MonoBehaviour, IDamageable
     {
         canShoot = true;
         myAnimator.SetTrigger("Ready");
+    }
+
+    /// Refill between waves even when the last shot started a timed reload.
+    public void Restock()
+    {
+        if (currentAmmo == ammo && !isReloading) return;
+        if (isReloading) StopAllCoroutines();
+        CancelInvoke(nameof(ToggleCanShoot));
+        reloadBarCanvas.SetActive(false);
+        isReloading = false;
+        currentAmmo = ammo;
+        ToggleCanShoot();
+        UpdateUI();
     }
 
     private IEnumerator Reload()

@@ -45,7 +45,7 @@ public abstract class ProjectileScript : MonoBehaviour
         currentDamage = damage;
 
         mySpriteRenderer.color = Color.white;
-        myRigidBody2D.isKinematic = false;
+        myRigidBody2D.bodyType = RigidbodyType2D.Dynamic;
         myCollider2D.enabled = true;
     }
 
@@ -62,7 +62,7 @@ public abstract class ProjectileScript : MonoBehaviour
 
         myCollider2D.enabled = false;
         myRigidBody2D.linearVelocity = Vector2.zero;
-        myRigidBody2D.isKinematic = true;
+        myRigidBody2D.bodyType = RigidbodyType2D.Kinematic;
 
         while (mySpriteRenderer.color.a != 0)
         {

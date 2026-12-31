@@ -37,7 +37,7 @@ public class WaveManagerScript : MonoBehaviour
 
     private float spawnTimer;
 
-    private int currentWave, totalEnemies, enemiesAlive;
+    private int currentWave, totalEnemies, enemiesAlive, remaining;
 
     public bool waveActive = false;
 
@@ -92,10 +92,10 @@ public class WaveManagerScript : MonoBehaviour
 
     private void SetupWave()
     {
-        uIManager.UpdateWaveText(currentWave + 1);
-
         spawnTimer = waves[currentWave].spawnTimer;
         SetUpEnemies();
+        remaining = totalEnemies;
+        uIManager.UpdateWaveText(currentWave + 1, waves.Length, waves[currentWave].enemyList);
     }
     #endregion
 
@@ -204,6 +204,7 @@ public class WaveManagerScript : MonoBehaviour
 
         yield return new WaitForSeconds(.5f);
         waveActive = true;
+        uIManager.ShowRemaining(remaining);
 
         while (incomingEnemies > 0)
         {
@@ -272,6 +273,7 @@ public class WaveManagerScript : MonoBehaviour
     public void UpdateEnemiesAlive()
     {
         --enemiesAlive;
+        uIManager.ShowRemaining(--remaining);
     }
 
     private void SpawnEnemy(Enemy enemyPicked)

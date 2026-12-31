@@ -36,17 +36,19 @@ public class TrapSpotScript : MonoBehaviour
     private SpriteRenderer mySpriteRenderer;
 
     private LevelManagerScript levelManager;
-    private UIManagerScript uIManager;
+    private TrapManagerScript trapManager;
+    private GameObject currentTrap;
 
     private void Awake()
     {
         levelManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<LevelManagerScript>();
-        uIManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<UIManagerScript>();
+        trapManager = GameObject.FindGameObjectWithTag("GameController").GetComponentInChildren<TrapManagerScript>();
 
         mySpriteRenderer = GetComponent<SpriteRenderer>();
         canvas = GetComponentInChildren<Canvas>().gameObject;
 
         isEmpty = true;
+        isCraftable = false;
     }
 
     public void HighLight(TrapType trap, Sprite hotspotSprite, GameObject prefab, int price, bool craftable)
@@ -67,6 +69,8 @@ public class TrapSpotScript : MonoBehaviour
 
     public void HideSpotLight()
     {
+        currentTrapPrefab = null;
+        if (isCraftable && currentTrap) currentTrap.SetActive(true);
         canvas.SetActive(false);
         mySpriteRenderer.sprite = null;
     }
@@ -75,31 +79,44 @@ public class TrapSpotScript : MonoBehaviour
     {
         mySpriteRenderer.color = hovering ? Color.white : new Color(1, 1, 1, hoverTransparency);
 
-        if (!isEmpty && isCraftable)
+        if (currentTrapPrefab && isCraftable && currentTrap)
         {
-            trapSpot.GetChild(0).gameObject.SetActive(!hovering);
+            currentTrap.SetActive(!hovering);
         }
+    }
+
+    internal bool ContainsTrap(GameObject trap) => !isEmpty && trap && currentTrap == trap;
+
+    internal void RestoreTrap(GameObject previous, TrapType previousType)
+    {
+        // Destroy runs at frame end. Disable immediately for consecutive actions in this frame.
+        currentTrap.SetActive(false);
+        Destroy(currentTrap);
+        currentTrap = previous;
+        trapType = previousType;
+        isEmpty = !previous;
+        isCraftable = !isEmpty;
+        if (previous) previous.SetActive(true);
     }
 
     public void BuildTrap()
     {
-        if (isEmpty) isEmpty = false;
-        else
-        {
-            Destroy(trapSpot.GetChild(0).gameObject);
-        }
+        if (!levelManager.buildMode || !currentTrapPrefab || !canvas.activeInHierarchy ||
+            levelManager.currentMoney < currentPrice || (!isEmpty && (!isCraftable || !currentTrap))) return;
 
+        // A dismissed palisade can still exist until frame end, but its spot is already empty.
+        var previous = isEmpty ? null : currentTrap;
+        var previousType = trapType;
+        if (previous) previous.SetActive(false);
+        currentTrap = Instantiate(currentTrapPrefab, trapSpot);
+        currentTrap.transform.position = transform.position;
+        if (isCurrentCraftable && currentTrap.TryGetComponent(out Animator animator))
+            animator.keepAnimatorStateOnDisable = true;
         trapType = selectedTrap;
-
+        isEmpty = false;
         isCraftable = isCurrentCraftable;
 
-        GameObject trap = Instantiate(currentTrapPrefab, trapSpot);
-        trap.transform.position = transform.position;
-
-        levelManager.UpdateMoney(-currentPrice);
-
+        trapManager.RecordPurchase(this, currentTrap, previous, previousType, currentPrice);
         AudioManagerScript.instance.PlaySound(trapPlaceSound, name);
-
-        uIManager.CollapseTrapMenu();
     }
 }

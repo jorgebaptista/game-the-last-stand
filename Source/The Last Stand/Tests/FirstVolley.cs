@@ -182,12 +182,15 @@ public static class FirstVolley
                 Check(kills == counts[i], $"Expected {counts[i]} kills, got {kills}");
             }
             Check(level.isPaused && PlayerPrefs.GetString(key) == "done", "Victory did not trigger");
+            Check(level.Score.Kills == 248 && CampaignScore.Best(key) == 2, "Incorrect victory results");
+            Check(Object.FindFirstObjectByType<StarRating>() != null, "Missing victory stars");
             return "PASS: 248 kills across five waves and final victory";
         }
         finally
         {
             Time.timeScale = speed;
             PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.DeleteKey(CampaignScore.Key(key));
             PlayerPrefs.Save();
         }
     }

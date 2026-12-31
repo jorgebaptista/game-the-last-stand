@@ -1,7 +1,10 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
+// Handle Space before the default UI module can submit a previously selected trap.
+[DefaultExecutionOrder(-50)]
 public class UIManagerScript : MonoBehaviour
 {
     #region Variables
@@ -71,6 +74,10 @@ public class UIManagerScript : MonoBehaviour
     private Vector2 timedPosition;
     private int shownSeconds = -1;
     private bool teachShot, firstShop;
+    private Text waveDetail;
+    private Button undo;
+    private string preview;
+    public int HealthPercent => ballistaScript.HealthPercent;
     public VolleyFeedback Feedback { get; private set; }
     #endregion
 
@@ -97,6 +104,53 @@ public class UIManagerScript : MonoBehaviour
         var outline = hint.GetComponent<Outline>();
         outline.effectColor = new Color32(35, 21, 12, 245);
         outline.effectDistance = new Vector2(2.5f, -2.5f);
+        waveDetail = Instantiate(hint, hud);
+        waveDetail.name = "Incoming enemies";
+        waveDetail.fontSize = 34;
+        waveText.fontSize = 50;
+        undo = CreateUndoButton();
+        foreach (var trap in trapButtonScripts)
+        {
+            var key = Instantiate(hint, trap.transform);
+            key.name = "Shortcut";
+            key.rectTransform.sizeDelta = new Vector2(48, 48);
+            key.rectTransform.anchoredPosition = new Vector2(-42, -8);
+            key.fontSize = 33;
+            key.text = ((int)trap.Type + 1).ToString();
+        }
+    }
+
+    private Button CreateUndoButton()
+    {
+        var button = new GameObject("Undo purchase", typeof(RectTransform), typeof(Image), typeof(Button))
+            .GetComponent<Button>();
+        var rect = (RectTransform)button.transform;
+        rect.SetParent(skipButton.parent, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+        rect.pivot = skipButton.pivot;
+        rect.sizeDelta = new Vector2(190, 64);
+        var image = button.GetComponent<Image>();
+        image.sprite = skipButton.GetComponent<Image>().sprite;
+        image.color = skipButton.GetComponent<Image>().color;
+        button.targetGraphic = image;
+        button.colors = skipButton.GetComponent<Button>().colors;
+        button.onClick.AddListener(UndoPurchase);
+        var label = Instantiate(skipLabel, rect);
+        label.text = "Undo (Z)";
+        label.fontSize = 31;
+        button.gameObject.SetActive(false);
+        return button;
+    }
+
+    private void UndoPurchase()
+    {
+        if (!levelManager.isPaused) trapManager.UndoLast();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && levelManager && !levelManager.isPaused && !pauseCanvas.activeSelf)
+            TogglePauseScreen();
     }
 
     private void Update()
@@ -107,6 +161,23 @@ public class UIManagerScript : MonoBehaviour
             else TogglePauseScreen();
         }
         hint.enabled = !levelManager.isPaused && !trapBackButton.activeInHierarchy;
+        if (!buildModeCanvas.activeInHierarchy || levelManager.isPaused) return;
+        undo.gameObject.SetActive(trapManager.CanUndo);
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
+            levelManager.ToggleBuildMode(false);
+        }
+        else if (Input.GetKeyDown(KeyCode.Z)) UndoPurchase();
+        else if (Input.GetKeyDown(KeyCode.Alpha1)) SelectTrap(TrapType.Palisade);
+        else if (Input.GetKeyDown(KeyCode.Alpha2)) SelectTrap(TrapType.Spikes);
+        else if (Input.GetKeyDown(KeyCode.Alpha3)) SelectTrap(TrapType.Tar);
+    }
+
+    private void SelectTrap(TrapType type)
+    {
+        foreach (var button in trapButtonScripts)
+            if (button.Type == type) button.HighlightTraps();
     }
 
     #region (HUD) - Heads Up Display
@@ -154,9 +225,24 @@ public class UIManagerScript : MonoBehaviour
         moneyAnimation.gameObject.SetActive(true);
     }
 
-    public void UpdateWaveText(int wave)
+    public void UpdateWaveText(int wave, int total, WaveScript.EnemyList[] enemies)
     {
-        waveText.text = wave.ToString();
+        waveText.text = wave + "/" + total;
+        preview = "";
+        foreach (var enemy in enemies)
+        {
+            if (enemy.amount <= 0) continue;
+            if (preview.Length > 0) preview += "    ";
+            string type = enemy.enemyType == EnemyType.DarkElf
+                ? (enemy.amount == 1 ? "Dark Elf" : "Dark Elves") : enemy.enemyType.ToString();
+            preview += enemy.amount + " " + type;
+        }
+    }
+
+    public void ShowRemaining(int count)
+    {
+        waveDetail.rectTransform.anchoredPosition = new Vector2(0, -170);
+        waveDetail.text = count > 0 ? count + " left" : "Wave cleared!";
     }
     #endregion
 
@@ -165,9 +251,15 @@ public class UIManagerScript : MonoBehaviour
     {
         firstShop = untimed;
         hint.text = "";
-        hint.rectTransform.anchoredPosition = new Vector2(0, untimed ? -305 : -194);
+        hint.rectTransform.anchoredPosition = new Vector2(0, untimed ? -331 : -229);
         skipLabel.text = untimed ? "Start" : "Skip";
         skipButton.anchoredPosition = untimed ? new Vector2(0, timedPosition.y) : timedPosition;
+        ((RectTransform)undo.transform).anchoredPosition = new Vector2(untimed ? 185 : 233, timedPosition.y);
+        undo.gameObject.SetActive(false);
+        waveDetail.rectTransform.anchoredPosition = new Vector2(0, -271);
+        waveDetail.text = toggle ? preview : "";
+        if (toggle) ballistaScript.Restock();
+        else trapManager.CommitBuild();
         timerText.enabled = !untimed;
         shownSeconds = -1;
         buildModeCanvas.SetActive(toggle);
@@ -179,7 +271,7 @@ public class UIManagerScript : MonoBehaviour
     private void ShowShopHint()
     {
         hint.text = levelManager.currentMoney >= trapManager.GetPrice(TrapType.Spikes)
-            ? "Choose spikes or tar, or save your gold" : "Press Start when ready";
+            ? "Choose spikes or tar, or save your gold" : "Start the wave with Space";
     }
 
     public void UpdateBuildModeTimer(int time, bool opening)
@@ -226,6 +318,33 @@ public class UIManagerScript : MonoBehaviour
     #endregion
 
     #region Pause
+    /// Keep the scene's existing navigation buttons and artwork on every results panel.
+    public void ShowResults(GameObject screen, bool won)
+    {
+        var panel = (RectTransform)screen.transform.Find("Popup/Panel");
+        panel.sizeDelta = new Vector2(900, 600);
+        var prompt = panel.Find("Text").GetComponent<Text>();
+        var buttons = (RectTransform)panel.Find("Buttons");
+        buttons.anchoredPosition = new Vector2(0, -117);
+        bool last = won && buttons.childCount == 1;
+        var score = levelManager.Score;
+        if (won) StarRating.Create(panel, score.Stars(HealthPercent), 270, 125);
+        prompt.rectTransform.anchoredPosition = new Vector2(0, 0);
+        prompt.rectTransform.sizeDelta = new Vector2(770, 480);
+        prompt.color = new Color32(255, 248, 225, 255);
+        prompt.supportRichText = true;
+        prompt.fontSize = 35;
+        prompt.alignment = TextAnchor.MiddleCenter;
+        string title = last ? "Campaign complete!" : won ? "World defended!" : "The tower fell";
+        string accuracy = score.Shots > 0 ? score.Accuracy + "%" : "No shots";
+        string next = last ? "Thank you for playing!" : won ? "Play the next level?" : "Try again?";
+        prompt.text = "<size=48><color=#FFD784>" + title + "</color></size>\n\n\n" +
+            "Kills  " + score.Kills + "     Trap kills  " + score.TrapKills + "\n" +
+            "Accuracy  " + accuracy + "     Health  " + HealthPercent + "%\n" +
+            "<size=28>Bonus stars for " + CampaignScore.HealthGoal + "% health and " + CampaignScore.AccuracyGoal +
+            "% accuracy</size>\n\n" + next + "\n\n";
+    }
+
     public void TogglePauseScreen()
     {
         if (!levelManager.isPaused) pauseCanvas.SetActive(true);

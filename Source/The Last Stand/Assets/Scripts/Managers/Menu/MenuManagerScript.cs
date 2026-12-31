@@ -69,6 +69,12 @@ public class MenuManagerScript : MonoBehaviour
 
     private void Start()
     {
+        foreach (Transform button in buttonsCampaign.transform)
+        {
+            if (!button.name.StartsWith("Level")) continue;
+            int best = CampaignScore.Best(button.name);
+            if (best > 0) StarRating.Create(button, best, 184, -48);
+        }
         if (!AudioManagerScript.instance.CheckMusicPlaying()) AudioManagerScript.instance.PlaySound(menuMusic, name);
     }
 

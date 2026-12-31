@@ -26,7 +26,7 @@ public class SpikeTarScript : TrapScript
 
         foreach (Collider2D enemyCollider in enemyColliders)
         {
-            enemyCollider.GetComponent<EnemyScript>().TakeDamage(damage);
+            enemyCollider.GetComponent<EnemyScript>().TakeDamage(damage, byTrap: true);
         }
     }
 

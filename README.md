@@ -6,7 +6,7 @@ While you aim your ballista at a giant, a pack of Draugr closes in from behind. 
 
 ![Firing the ballista from the central tower](Distribution/Promotional/Promotional_02.png)
 
-## How to play
+## How to play the Unity 6 edition
 
 Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to survive attacks from both directions.
 
@@ -15,10 +15,12 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 | Aim | Move the mouse to either side of the tower |
 | Shoot | Hold the left mouse button to charge, then release |
 | Reload early | Press **R** |
-| Build | Click a trap, then a highlighted spot |
+| Build | Choose a trap by clicking or press **1** for palisade, **2** for spikes or **3** for tar. Click a highlighted spot. |
+| Undo | Click **Undo** or press **Z** before the wave starts to refund the last trap or upgrade |
+| Start the next wave | Press **Space** or click **Start** or **Skip** |
 | Pause | Press **Esc** |
 
-**Try this first.** Place spikes on one side of the tower. When you can afford tar, add it to the same spot to slow enemies as they take damage.
+**Try this first.** Place spikes on one side of the tower. When you can afford tar, add it to the same spot to slow enemies as they take damage. Line up a shot while they bunch together. In the Unity 6 edition, a fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
 | Build your defences | Choose a world |
 | --- | --- |
@@ -28,6 +30,8 @@ Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to 
 
 We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap, a **How to Play** page under **Extras**, and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
 
+The new edition previews each wave, refills your bolts between fights and pauses when the game loses focus. Each victory earns one star. Finish with at least 50% tower health for another and hit with at least 65% of your shots for the third. A bolt counts once for accuracy even if it hits several enemies. The world map keeps your best rating.
+
 ## Run the project
 
 1. Install Unity Editor `6000.3.31f1` with Windows build support.
@@ -35,7 +39,7 @@ We made The Last Stand in 2018. The itch.io link above runs that original versio
 3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
 4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-[Play Mode checks](Source/The%20Last%20Stand/Tests/FirstVolley.cs) cover aiming, the first trap purchase and campaign progression. They use Unity Pipeline in a separate test copy.
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover aiming, piercing, trap purchases and refunds, wave progression, saved ratings and focus loss. They use Unity Pipeline in a separate test copy.
 
 ## Team and licences
 
