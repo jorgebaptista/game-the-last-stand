@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Stand</title>
+<link rel="author" href="CREDITS.md">
+<link rel="license" href="LICENSE">
+<link rel="source" href="https://github.com/jorgebaptista/game-the-last-stand/tree/059ae04d6b2f4e212d153d500af9a6cf20bd6822">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d0a08}
+body{display:grid;place-items:center}
+main{width:min(100vw,177.777778vh);height:min(56.25vw,100vh);position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%;outline:none;background:#0d0a08}
+#cover{position:absolute;inset:0;text-align:center;background:radial-gradient(ellipse at 50% 30%,#44311c,#1c130e 63%,#100c09);font:600 clamp(12px,2.4vh,20px) system-ui,sans-serif;color:#f9ddad}
+img{display:block;height:50%;width:auto;margin:0 auto 6vh;filter:drop-shadow(0 10px 12px #08050199)}
+progress{appearance:none;display:block;width:36%;height:clamp(7px,1.5vh,12px);border:1px solid #936635;background:#100b07;border-radius:8px;overflow:hidden;margin:2.4vh auto}
+progress::-webkit-progress-bar{background:#100b07}
+progress::-webkit-progress-value{background:linear-gradient(#ffe49e,#d89746)}
+progress::-moz-progress-bar{background:#e8ae60}
+button{color:#2e1809;background:#f1c57b;border:2px solid #775127;border-radius:5px;font:inherit;cursor:pointer;padding:.5em 1.6em;margin-top:3vh}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<canvas id="game" tabindex="0" width="1280" height="720" aria-label="The Last Stand. Hold the left mouse button to charge, release to fire. Press Escape to pause."></canvas>
+<section id="cover">
+<img src="sign.png" alt="The Last Stand">
+<div id="status" role="status">Loading the campaign…</div>
+<progress id="bar" max="1" value="0" aria-label="Loading"></progress>
+<button id="restart" hidden>Play again</button>
+</section>
+</main>
+<script>
+const canvas = document.getElementById("game");
+const cover = document.getElementById("cover");
+const label = document.getElementById("status");
+const bar = document.getElementById("bar");
+const restart = document.getElementById("restart");
+restart.onclick = () => location.reload();
+function finish(message, button) {
+  cover.hidden = false;
+  label.textContent = message;
+  bar.hidden = true;
+  restart.textContent = button;
+  restart.hidden = false;
+  restart.focus();
+}
+function failed(error) {
+  console.error(error);
+  finish("Unable to start. Check that WebGL 2 is enabled and reload.", "Try again");
+}
+function start() {
+  createUnityInstance(canvas, {
+    dataUrl: "Build/LastStand.data",
+    frameworkUrl: "Build/LastStand.framework.js",
+    codeUrl: "Build/LastStand.wasm",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Brain Motion Games", productName: "The Last Stand", productVersion: "1.0",
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    onQuit: () => finish("Thanks for playing.", "Play again")
+  }, progress => {
+    bar.value = progress;
+    if (progress >= 0.9) label.textContent = "Preparing the ballista…";
+  }).then(() => {
+    cover.hidden = true;
+    canvas.focus({preventScroll:true});
+  }).catch(failed);
+}
+</script>
+<script src="Build/LastStand.loader.js" onload="start()" onerror="failed('Loader unavailable')"></script>
+</body>
+</html>
