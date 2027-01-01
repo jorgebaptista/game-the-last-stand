@@ -11,6 +11,9 @@ public class TarScript : TrapScript
     [SerializeField]
     private float slowPercentage = 0.5f;
 
+    /// <summary>Fraction of normal movement speed retained on tar.</summary>
+    public float SpeedMultiplier => slowPercentage;
+
     private void OnTriggerStay2D(Collider2D collision)
     {
         if (collision.CompareTag("Enemy"))

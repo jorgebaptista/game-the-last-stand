@@ -27,6 +27,8 @@ public class TrapButtonScript : MonoBehaviour
     private Image myImage;
 
     private int price;
+    public TrapType Type => trapType;
+    public Text CostLabel { get; set; }
 
     private LevelManagerScript levelManager;
     private UIManagerScript uIManager;
@@ -58,7 +60,8 @@ public class TrapButtonScript : MonoBehaviour
     public void UpdateButton()
     {
         myImage.sprite = levelManager.currentMoney >= price ? activeSprite : inactiveSprite;
-        priceText.color = levelManager.currentMoney >= price ? Color.white : Color.red;
+        priceText.color = levelManager.currentMoney >= price ? HudStyle.Cream : HudStyle.Shortfall;
+        if (CostLabel) CostLabel.color = levelManager.currentMoney >= price ? HudStyle.Gold : HudStyle.Shortfall;
     }
 
     public void HighlightTraps()

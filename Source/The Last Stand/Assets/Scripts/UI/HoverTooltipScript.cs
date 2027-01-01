@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class HoverTooltipScript : MonoBehaviour
@@ -10,24 +9,24 @@ public class HoverTooltipScript : MonoBehaviour
     private GameObject tooltip;
     [SerializeField]
     private float tooltipTimer = 0.5f;
+    public ShopTooltip Card { private get; set; }
 
     private void OnEnable()
     {
         tooltip.SetActive(false);
     }
 
+    private void OnDisable() => ToggleTooltip(false);
+
     public void ToggleTooltip(bool toggle)
     {
-        if (toggle) Invoke("ShowTooltip", tooltipTimer);
-        else
-        {
-            CancelInvoke();
-            tooltip.SetActive(false);
-        }
+        CancelInvoke(nameof(ShowTooltip));
+        if (toggle && isActiveAndEnabled) Invoke(nameof(ShowTooltip), tooltipTimer);
+        else Card?.Hide(this);
     }
 
     private void ShowTooltip()
     {
-        tooltip.SetActive(true);
+        Card?.Show(this);
     }
 }

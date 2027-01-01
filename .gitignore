@@ -5,6 +5,9 @@
 [Bb]uilds/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
+# Unity creates this empty folder and local Package Manager policy during import.
+/Source/The Last Stand/Assets/Resources.meta
+/Source/The Last Stand/ProjectSettings/PackageManager.policy
 Assets/AssetStoreTools*
 
 # Visual Studio cache directory

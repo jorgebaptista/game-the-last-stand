@@ -302,6 +302,7 @@ MonoBehaviour:
   attackSound: Jottun_Attack
   deathSound: Jottun_Death
   attackTrigger: {fileID: 61615300672964208}
+  kingShader: {fileID: 4800000, guid: d3b8f6ed3bf742f2b202b51f67694400, type: 3}
 --- !u!114 &114349076414592366
 MonoBehaviour:
   m_ObjectHideFlags: 1

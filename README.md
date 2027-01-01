@@ -1,64 +1,76 @@
-![alt text](https://github.com/Belz/game-the-last-stand/blob/master/Distribution/Promotional/Splash.png "Splash")
+# The Last Stand
 
-<br><p align="center"><b><em> Ragnarok is coming to unleash death and destruction upon all the nine worlds of the cosmic tree Yggdrasil. Can you stop it? </b></em></p><br>
+**[Play the original game in your browser](https://brainmotiongames.itch.io/the-last-stand)** · [2018 source](https://github.com/jorgebaptista/game-the-last-stand/tree/v1.0.0-beta.2) · [Credits](CREDITS.md)
 
+While you aim your ballista at a giant, a pack of Draugr closes in from behind. In this tower defence game, a well-placed trap on one side buys you time to line up a shot on the other.
 
-<p align="center"> The Last Stand is a Tower Defense game where you defend a structure (tower) situated on the middle of the screen from incoming waves of enemies of both sides, by shooting bolts with a ballista! </p>
+![The crimson Jottun King advances on the ballista in the final wave of Asgard](Distribution/Promotional/Asgard.png)
 
-<p align="center"> Gain money to place traps, or combine them with another traps to create new ones that delay and damage the monsters. </p>
+## How to play the Unity 6 edition
 
-<p align="center"> Survive all waves and win against the evil gloom of *Ragnarok* to save each of the worlds! </p><br>
+Defend Midgard, Jottunheim and Asgard through five waves each. The tower has to survive attacks from both directions.
 
-<hr><br>
+The first time you enter Midgard, **How to Play** waits for you to choose **Play Midgard**. Open it again from **Extras** or press **Esc** during a level and choose **How to Play**.
 
-## Download
+| Action | Control |
+| --- | --- |
+| Aim | Move the mouse to either side of the tower |
+| Shoot | Hold the left mouse button to charge, then release |
+| Reload early | Press **R** |
+| Check a purchase | Hover over a trap or repair icon to see its effect, price and how much more gold you need. |
+| Build | Choose a trap by clicking or press **1** for palisade, **2** for spikes or **3** for tar. Click a highlighted spot. |
+| Undo | Click **Undo** or press **Z** before the wave starts to refund the last trap or upgrade |
+| Start the next wave | Press **Space** or click **Start** or **Skip** |
+| Buy heavy bolts | In the last shop or during wave five, press **F** or click **Heavy bolts** below your ammo. |
+| Pause | Press **Esc** |
+| Skip credits | Press **Esc** or click **Skip** |
 
-- [Windows](https://github.com/Belz/game-the-last-stand/releases/download/v1.0.0-beta.2/TheLastStand_Windows.zip)
+Open **Options** from the main menu or the pause screen to mute the game or adjust music and effects separately. The game remembers all three settings between sessions.
 
-- [Linux](https://github.com/Belz/game-the-last-stand/releases/download/v1.0.0-beta.2/TheLastStand_Linux.zip)
+**Try this first.** Place spikes on one side of the tower. When you can afford tar, select it and look for the turquoise plus above your spikes. The preview shows the upgrade cost and effect. Combine the two to slow enemies as they take damage, then line up a shot while they bunch together. A fully charged bolt can pass through two kills and hit a third target. Each pass costs 20% of its remaining damage.
 
-- [Mac](https://github.com/Belz/game-the-last-stand/releases/download/v1.0.0-beta.2/TheLastStand_Mac.zip)
+**Watch the edges.** Two gold arrows point in from the side of the next attack. Three red arrows warn of a giant. Look for the crimson Jottun King with gold horns in the last wave of Asgard.
 
-- [Source](https://github.com/Belz/game-the-last-stand/archive/v1.0.0-beta.2.zip)
+**Save some gold for wave five.** In each world, 1,000 gold buys four heavy bolts that deal 50% more damage. The orange ammo icons show which shots are boosted. Reloading keeps your remaining heavy bolts. After the fourth shot you can buy another set.
 
-**Play the web version on Itch.io [here!](https://brainmotiongames.itch.io/the-last-stand)**
+**Earn three stars.** Clear a world for the first star. Finish with at least 50% tower health for another and hit with at least 65% of your shots for the third. A bolt counts once for accuracy even if it hits several enemies. The map keeps your best rating.
 
+| Preview a trap upgrade | Choose a world |
+| --- | --- |
+| ![Combining spikes and tar in Jottunheim](Distribution/Promotional/TrapUpgrade.png) | ![Original campaign map on the world tree](Distribution/Promotional/Promotional_03.png) |
 
-<br>
+## About this edition
 
-## Controls
+<details>
+<summary>Original 2018 gameplay</summary>
 
-- Use your mouse to control the ballista or cursor.
+| Trap placement | Defending the tower |
+| --- | --- |
+| ![Trap placement between waves](Distribution/Promotional/Promotional_01.png) | ![Firing the ballista from the central tower](Distribution/Promotional/Promotional_02.png) |
 
-- Left mouse button to click on buttons or shoot.
+</details>
 
-- Press Escape (keyboard) to pause the game.
+We made The Last Stand in 2018. The itch.io link above runs that original version. This Unity 6 edition keeps the three-world campaign and adds a shot guide that turns gold at full charge, time to try your first trap and fewer enemies in the last two waves. Survival and achievement tracking were unfinished prototypes.
 
-<br>
+The new edition previews each wave, refills your bolts between fights and pauses when the game loses focus. Short banners announce each wave and its end. On victory, the stars light up one by one above your results.
 
-## Build the Windows playtest
+## Run the project
 
-1. Install Unity Editor `6000.3.31f1` (Unity 6.3 LTS) with Windows build support.
-2. In Unity Hub, add [Source/The Last Stand](Source/The%20Last%20Stand). Allow the first import to finish.
-3. For Play Mode, start with `Assets/Scenes/Splash.unity`. It initializes the game managers and loads the menu when you press a key.
-4. For a standalone build, open **File → Build Profiles**, select Windows x86-64 and build to a new folder. Keep the scene order as Splash, Menu, Level1, Level2 and Level3.
+1. Install Unity Editor `6000.3.31f1` with Windows build support.
+2. Add [Source/The Last Stand](Source/The%20Last%20Stand) in Unity Hub and let the first import finish.
+3. Open `Assets/Scenes/Splash.unity` and enter Play Mode. Press a key at the title screen to start.
+4. To build for Windows, open **File → Build Profiles** and select Windows x86-64. Keep the scene order as Splash, Menu, Level1, Level2 and Level3. Build to a new folder.
 
-The [2018 release source](https://github.com/jorgebaptista/game-the-last-stand/tree/v1.0.0-beta.2) targets Unity 2018.2.6f1.
+To package a clean build of the current commit with its controls, source link, credits and licence, run this from the repository root in PowerShell 7. Use a new ZIP filename and keep the output outside the build folder.
 
-## Meet the team
+```powershell
+./Tools/Package-WindowsRelease.ps1 -BuildFolder "C:\Builds\The Last Stand" -OutputZip "C:\Releases\The Last Stand.zip"
+```
 
-- [Jorge Baptista](https://github.com/Belz) ([@Belz](https://itch.io/profile/belz))  — Programmer
+[Play Mode checks](Source/The%20Last%20Stand/Tests) cover audio settings across restarts, aiming, piercing, shop tooltips, repairs, trap upgrades and refunds, heavy bolts, spawn warnings, boss health and reach, wave transitions, animated stars, saved ratings, credits and focus loss. They use Unity Pipeline in a separate test copy.
 
-- Julia Machado — Artist
+## Team and licences
 
-- Miguel Salgueiro ([@willow-games]()) — Project Manager
+[Jorge Baptista](https://github.com/jorgebaptista) programmed the game. Julia Machado created the art. Miguel Salgueiro managed the project.
 
-**Check our credits file for more information on external assets used in this game - [here](https://github.com/Belz/game-the-last-stand/blob/master/CREDITS.md).**
-
-<br>
-
-## License
-
-- Code licensed under the [GNU General Public License v3.0 (GNU GPLv3)](https://choosealicense.com/licenses/gpl-3.0/). Check our license file for more information [here](https://github.com/Belz/game-the-last-stand/blob/master/LICENSE).
-
-- Assets not specified in our [credits file](https://github.com/Belz/game-the-last-stand/blob/master/CREDITS.md) licensed under the [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). For more information on this license click [here](https://creativecommons.org/licenses/by-nc/4.0/legalcode).
+The code is licensed under the [GNU GPL v3](LICENSE). Assets are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) except where listed in [the credits](CREDITS.md).

@@ -20,6 +20,8 @@ public class WaveScript : MonoBehaviour
         [Header("Enemy Settings")]
         [Space]
         public EnemyType enemyType;
+        [Tooltip("Announce this wave's single boss and track its health on the HUD.")]
+        public bool isBoss;
 
         [Space]
         public int amount;

@@ -81,6 +81,29 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
     private bool isAlive, canShoot, isReloading, isCharging;
     private bool isFacingRight = true;
+    private Rigidbody2D boltBody;
+    private bool fullyCharged;
+    public int HealthPercent => Mathf.FloorToInt(100 * currentLife / life);
+    public float RepairAmount => Mathf.Min(life - currentLife, life * repairPercent);
+    public const int HeavyPrice = 1000;
+    public const int HeavyCount = 4;
+    public const int HeavyBonus = 50;
+    public int HeavyShots { get; private set; }
+    public bool CanUseForge => isAlive && !levelManager.isPaused && waveManager.FinalWave &&
+        (levelManager.buildMode || waveManager.waveActive);
+
+    public void BuyHeavyBolts()
+    {
+        if (!CanUseForge || HeavyShots > 0 || levelManager.currentMoney < HeavyPrice) return;
+        HeavyShots = HeavyCount;
+        levelManager.UpdateMoney(-HeavyPrice);
+        uIManager.UpdateAmmoImages(currentAmmo);
+        if (levelManager.buildMode)
+        {
+            uIManager.UpdateTrapMenu();
+            if (repairButton.isActiveAndEnabled) repairButton.UpdateButton();
+        }
+    }
 
     private SpriteRenderer mySpriteRenderer;
     private Animator myAnimator;
@@ -107,6 +130,7 @@ public class BallistaScript : MonoBehaviour, IDamageable
         currentLife = life;
         currentAmmo = ammo;
         boltPoolID = poolManager.PreCache(boltPrefab, 2);
+        boltBody = boltPrefab.GetComponent<Rigidbody2D>();
 
         canShoot = true;
         
@@ -119,12 +143,12 @@ public class BallistaScript : MonoBehaviour, IDamageable
         {
             if (canShoot && !isReloading)
             {
-                if (Input.GetButton("Shoot"))
+                if (Input.GetButton("Shoot") && !uIManager.ForgeClick)
                 {
                     myAnimator.SetBool("Is Charging", true);
                     isCharging = true;
                 }
-                if (Input.GetButtonUp("Shoot"))
+                else if (isCharging)
                 {
                     myAnimator.SetBool("Is Charging", false);
                     isCharging = false;
@@ -148,6 +172,15 @@ public class BallistaScript : MonoBehaviour, IDamageable
             }
             #endregion
         }
+        else
+        {
+            uIManager.Feedback.HideAim();
+            if (!waveManager.waveActive && isCharging)
+            {
+                isCharging = false;
+                myAnimator.SetBool("Is Charging", false);
+            }
+        }
     }
 
     private void Flip()
@@ -161,26 +194,47 @@ public class BallistaScript : MonoBehaviour, IDamageable
     }
 
     #region Attack
+    private float ForceAt(float draw) => Mathf.Max(minShootForce, maxShootForce * draw);
+
+    public void PreviewShot(float draw)
+    {
+        if (!levelManager.isPaused && waveManager.waveActive)
+            uIManager.Feedback.Aim(shootPoint, boltBody, ForceAt(draw), draw);
+    }
+
     public void SetShootStats(float chargePercent)
     {
-        currentDamage = maxDamage * chargePercent > minDamage ? maxDamage * chargePercent : minDamage;
-        currentShootForce = maxShootForce * chargePercent > minShootForce ? maxShootForce * chargePercent : minShootForce;
+        uIManager.Feedback.HideAim();
+        fullyCharged = chargePercent >= 1f;
+        currentDamage = Mathf.Max(minDamage, maxDamage * chargePercent);
+        currentShootForce = ForceAt(chargePercent);
     }
 
     public void Shoot()
     {
+        if (!waveManager.waveActive || !isAlive)
+        {
+            myAnimator.SetTrigger("Ready");
+            return;
+        }
         canShoot = false;
 
         GameObject bolt = poolManager.GetCachedPrefab(boltPoolID);
 
-        bolt.GetComponent<ProjectileScript>().ResetStats(currentDamage);
+        bool heavy = HeavyShots > 0;
+        float damage = heavy ? currentDamage * (1f + HeavyBonus / 100f) : currentDamage;
+        bolt.GetComponent<BallistaBoltScript>().Prepare(damage, uIManager.Feedback, fullyCharged, levelManager.Score);
+        bolt.GetComponent<SpriteRenderer>().color = heavy ? HudStyle.Ember : Color.white;
+        if (heavy) HeavyShots--;
+        if (fullyCharged) uIManager.ChargedShotFired();
         bolt.transform.position = shootPoint.position;
         bolt.transform.rotation = shootPoint.rotation;
         bolt.SetActive(true);
         bolt.GetComponent<Rigidbody2D>().AddForce(shootPoint.right * currentShootForce);
 
-        AudioManagerScript.instance.PlaySound(attackSound, name);
+        AudioManagerScript.instance.PlaySound(attackSound, name, fullyCharged ? .88f : 1f);
 
+        levelManager.Score.Fired();
         --currentAmmo;
 
         if (currentAmmo == 0) StartCoroutine(Reload());
@@ -193,6 +247,19 @@ public class BallistaScript : MonoBehaviour, IDamageable
     {
         canShoot = true;
         myAnimator.SetTrigger("Ready");
+    }
+
+    /// Refill between waves even when the last shot started a timed reload.
+    public void Restock()
+    {
+        if (currentAmmo == ammo && !isReloading) return;
+        if (isReloading) StopAllCoroutines();
+        CancelInvoke(nameof(ToggleCanShoot));
+        reloadBarCanvas.SetActive(false);
+        isReloading = false;
+        currentAmmo = ammo;
+        ToggleCanShoot();
+        UpdateUI();
     }
 
     private IEnumerator Reload()
@@ -257,13 +324,11 @@ public class BallistaScript : MonoBehaviour, IDamageable
 
     public void Repair()
     {
-        if (levelManager.currentMoney >= repairPrice)
+        if (currentLife < life && levelManager.currentMoney >= repairPrice)
         {
+            currentLife += RepairAmount;
             levelManager.UpdateMoney(-repairPrice);
             repairButton.UpdateButton();
-
-            currentLife += (life * repairPercent);
-            if (currentLife > life) currentLife = life;
             UpdateUI();
             ShowRepairCanvas();
             uIManager.UpdateTrapMenu();

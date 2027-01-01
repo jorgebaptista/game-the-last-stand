@@ -31,6 +31,10 @@ public class LevelManagerScript : MonoBehaviour
     [HideInInspector]
     public bool buildMode = true;
     private float baseTimer;
+    private bool opening, waitForPlayer;
+    private bool firstShopVisited;
+    private bool IsTutorial => levelName == "Level1";
+    public CampaignScore Score { get; } = new CampaignScore();
 
     private UIManagerScript uIManager;
     private WaveManagerScript waveManager;
@@ -44,27 +48,41 @@ public class LevelManagerScript : MonoBehaviour
 
     private void Start()
     {
-        ToggleBuildMode(true);
         UpdateMoney(startingMoney);
+        opening = IsTutorial;
+        ToggleBuildMode(true);
     }
 
     private void FixedUpdate()
     {
-        if (buildMode)
+        if (buildMode && !waitForPlayer)
         {
             if (Time.time > baseTimer) ToggleBuildMode(false);
-            else uIManager.UpdateBuildModeTimer(Mathf.CeilToInt(baseTimer - Time.time));
+            else uIManager.UpdateBuildModeTimer(Mathf.CeilToInt(baseTimer - Time.time), opening);
         }
     }
 
     public void ToggleBuildMode(bool toggle)
     {
+        if (!toggle && (!buildMode || isPaused)) return;
         buildMode = toggle;
-        uIManager.ToggleBuildModeUI(toggle);
+        waitForPlayer = toggle && IsTutorial && !opening && !firstShopVisited;
+        if (waitForPlayer)
+        {
+            firstShopVisited = true;
+            UpdateMoney(250);
+        }
+        uIManager.ToggleBuildModeUI(toggle && !opening, waitForPlayer);
 
-        if (buildMode) baseTimer = buildTimer + Time.time;
+        if (buildMode)
+        {
+            baseTimer = Time.time + (opening ? 3f : buildTimer);
+            if (!waitForPlayer) uIManager.UpdateBuildModeTimer(Mathf.CeilToInt(baseTimer - Time.time), opening);
+        }
         else
         {
+            if (opening) uIManager.TeachShot();
+            opening = false;
             uIManager.CollapseTrapMenu();
             waveManager.StartWave();
         }
@@ -81,23 +99,23 @@ public class LevelManagerScript : MonoBehaviour
         currentMoney += money;
 
         if (currentMoney < 0) currentMoney = 0;
-        uIManager.UpdateMoneyText(currentMoney, money, money > 0);
+        uIManager.UpdateMoneyText(currentMoney, money);
     }
 
     public void GameOver()
     {
         TogglePause(true);
         loseScreen.SetActive(true);
+        uIManager.ShowResults(loseScreen, false);
 
         AudioManagerScript.instance.StopAllSounds();
     }
     public void GameWin()
     {
-        PlayerPrefs.SetString(levelName, "done");
-        PlayerPrefs.Save();
-
         TogglePause(true);
         winScreen.SetActive(true);
+        Score.SaveWin(levelName, uIManager.HealthPercent);
+        uIManager.ShowResults(winScreen, true);
 
         AudioManagerScript.instance.StopAllSounds();
     }

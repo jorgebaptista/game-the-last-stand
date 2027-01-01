@@ -29,36 +29,41 @@ public class OptionsScript : MonoBehaviour
     {
         currentQualityIndex = QualitySettings.GetQualityLevel();
     }
+
+    private void OnEnable()
+    {
+        SyncAudioUi();
+    }
+
+    private void OnDisable()
+    {
+        if (AudioManagerScript.instance) AudioManagerScript.instance.SavePreferences();
+    }
+
     private void Start()
     {
-        UpdateSoundToggle();
         UpdateQualitySettingsButtonText();
+    }
 
-        //soundEnabledToggle.isOn = AudioManagerScript.instance.GetAudioState();
-        musicSlider.value = AudioManagerScript.instance.GetMusicVolume();
-        sFXSlider.value = AudioManagerScript.instance.GetSFxVoluma();
+    private void SyncAudioUi()
+    {
+        var audio = AudioManagerScript.instance;
+        if (!audio) return;
+        soundEnabledToggle.SetIsOnWithoutNotify(audio.GetAudioState());
+        musicSlider.SetValueWithoutNotify(audio.GetMusicVolume());
+        sFXSlider.SetValueWithoutNotify(audio.GetSfxVolume());
+        UpdateSliderAvailability();
+    }
+
+    private void UpdateSliderAvailability()
+    {
+        foreach (var slider in soundSliders) slider.interactable = soundEnabledToggle.isOn;
     }
 
     public void UpdateSoundToggle()
     {
-        if (!soundEnabledToggle.isOn)
-        {
-            for (int sliderIndex = 0; sliderIndex < soundSliders.Length; ++sliderIndex)
-            {
-                soundSliders[sliderIndex].interactable = false;
-            }
-
-            AudioManagerScript.instance.DisableSound(true);
-        }
-        else
-        {
-            for (int sliderIndex = 0; sliderIndex < soundSliders.Length; ++sliderIndex)
-            {
-                soundSliders[sliderIndex].interactable = true;
-            }
-
-            AudioManagerScript.instance.DisableSound(false);
-        }
+        UpdateSliderAvailability();
+        AudioManagerScript.instance.DisableSound(!soundEnabledToggle.isOn);
     }
 
     public void ChangeQualitySettingsLevel()
