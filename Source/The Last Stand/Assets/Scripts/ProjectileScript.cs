@@ -36,7 +36,7 @@ public abstract class ProjectileScript : MonoBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if (canRotate) transform.rotation = Quaternion.Euler(new Vector3(0, 0, Mathf.Atan2(myRigidBody2D.velocity.y, myRigidBody2D.velocity.x) * Mathf.Rad2Deg));
+        if (canRotate) transform.rotation = Quaternion.Euler(new Vector3(0, 0, Mathf.Atan2(myRigidBody2D.linearVelocity.y, myRigidBody2D.linearVelocity.x) * Mathf.Rad2Deg));
     }
 
     public void ResetStats(float damage)
@@ -61,7 +61,7 @@ public abstract class ProjectileScript : MonoBehaviour
         isActive = false;
 
         myCollider2D.enabled = false;
-        myRigidBody2D.velocity = Vector2.zero;
+        myRigidBody2D.linearVelocity = Vector2.zero;
         myRigidBody2D.isKinematic = true;
 
         while (mySpriteRenderer.color.a != 0)

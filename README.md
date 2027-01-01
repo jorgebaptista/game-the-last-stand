@@ -36,6 +36,15 @@
 
 <br>
 
+## Build the Windows playtest
+
+1. Install Unity Editor `6000.3.31f1` (Unity 6.3 LTS) with Windows build support.
+2. In Unity Hub, add [Source/The Last Stand](Source/The%20Last%20Stand). Allow the first import to finish.
+3. For Play Mode, start with `Assets/Scenes/Splash.unity`. It initializes the game managers and loads the menu when you press a key.
+4. For a standalone build, open **File → Build Profiles**, select Windows x86-64 and build to a new folder. Keep the scene order as Splash, Menu, Level1, Level2 and Level3.
+
+The [2018 release source](https://github.com/jorgebaptista/game-the-last-stand/tree/v1.0.0-beta.2) targets Unity 2018.2.6f1.
+
 ## Meet the team
 
 - [Jorge Baptista](https://github.com/Belz) ([@Belz](https://itch.io/profile/belz))  — Programmer
